@@ -683,6 +683,9 @@ button,
   opacity: 0.8;
   transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s linear;
   will-change: transform, opacity;
+    /* 边缘柔化：60% 处开始羽化，到边缘完全透明 */
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
 }
 
 /* 按住时扩散到最大并保持，松开后由 JS 加 .is-releasing 渐隐 */
@@ -3147,9 +3150,13 @@ select.ui-select:disabled {
 }
 
 /* =========================
-   移动端移除所有 hover 效果
+   触屏端移除所有 hover 效果
+   触屏没有真正的 hover，点按后状态会一直残留。
+   (hover: none) 覆盖横屏手机 / 平板，max-width 覆盖窄窗口。
+   每条规则都把 hover 时的声明还原成静止态，保留 :active 作为按压反馈。
 ========================= */
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) {
+  .sidebar a:hover,
   .close-button:hover,
   .list-item:hover,
   .button:hover,
@@ -3161,15 +3168,20 @@ select.ui-select:disabled {
     background: transparent !important;
   }
 
+  /* 今天的高亮不能被上面的 transparent 覆盖 */
+  .calendar-day.today:hover {
+    background: var(--accent) !important;
+    color: var(--color-white) !important;
+  }
+
   .li-a:hover {
     background: var(--li-a-bg) !important;
   }
 
-  .scroll-item:hover {
-    background: var(--surface-container-low) !important;
-  }
-
-  .home-link-card:hover {
+  .scroll-item:hover,
+  .home-link-card:hover,
+  .home-novel-card:hover,
+  .home-video-card:hover {
     background: var(--surface-container-low) !important;
   }
 
@@ -3181,13 +3193,22 @@ select.ui-select:disabled {
     background: var(--accent-soft) !important;
   }
 
+  .theme-color-btn:hover {
+    opacity: 1 !important;
+  }
+
+  .giscus-error-btn:hover {
+    background: transparent !important;
+    color: var(--accent-text, var(--accent)) !important;
+  }
+
   /* 实心按钮在移动端保持填充色（.button:hover 的 !important 会把它清空） */
   .button.filled:hover {
     background: var(--accent) !important;
     color: var(--on-accent) !important;
   }
 
-  /* 新增筛选组件：触屏上不保留 hover 状态 */
+  /* 筛选组件：触屏上不保留 hover 状态 */
   .category-tab:hover {
     background: var(--card-bg) !important;
   }
@@ -3203,18 +3224,60 @@ select.ui-select:disabled {
 
   .tag-chip-remove:hover,
   .tag-option:hover,
-  .tag-filter-clear:hover {
+  .tag-filter-clear:hover,
+  .home-section-more:hover {
     background: transparent !important;
+  }
+
+  /* 首页卡片：箭头 / 图标只在桌面端做位移 */
+  .home-link-card:hover::after {
+    transform: translateY(-50%) !important;
+    opacity: 0.6 !important;
+  }
+
+  .home-novel-card:hover .home-novel-link svg {
+    transform: none !important;
+  }
+
+  /* 文章内：标题锚点、表格行、标签 */
+  .article-body :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+  .article-body :is(h1, h2, h3, h4, h5, h6) .heading-anchor:hover {
+    opacity: 0 !important;
+  }
+
+  .article-body tbody tr:hover {
+    background: transparent !important;
+  }
+
+  .article-card .article-tag:hover {
+    background: var(--profile-list-bg) !important;
+  }
+
+  .article-card .article-nav a:hover {
+    background: var(--card-bg) !important;
+  }
+
+  /* 图片查看器控件 */
+  .viewer-list>li:hover {
+    opacity: 0.5 !important;
+  }
+
+  .viewer-list>.viewer-active:hover {
+    opacity: 1 !important;
+  }
+
+  .viewer-toolbar>ul>li:hover,
+  .viewer-button:hover {
+    background-color: rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .viewer-title:hover {
+    opacity: 0.8 !important;
   }
 
   /* 触屏没有真正的 hover：避免点完残留状态层，按压反馈交给 :active */
   .button.filled:hover::after {
-    opacity: 0;
-  }
-
-  .home-link-card:hover::after {
-    transform: translateY(-50%);
-    opacity: 0.6;
+    opacity: 0 !important;
   }
 }
 /* =========================

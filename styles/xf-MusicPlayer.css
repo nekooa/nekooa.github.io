@@ -873,8 +873,10 @@
   #xf-lyric {
     z-index: 140;
   }
+}
 
-  /* 移除移动端 hover 效果 */
+/* 触屏设备移除 hover 效果（含横屏手机 / 平板） */
+@media (max-width: 768px), (hover: none) {
   #xf-MusicPlayer .xf-MusicPlayer-Main .xf-switchPlayer:hover {
     filter: none;
   }
