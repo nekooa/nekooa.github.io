@@ -611,6 +611,47 @@ code-box {
   line-height: 1.5;
 }
 
+/* 相册：图片多时按列排，窄屏 2 列、宽屏 3 列。
+   用多列而不是 grid，图片保持原始比例、不会被裁切；
+   每张图连同可点击的 figcaption 作为一个整体不跨列。 */
+.article-gallery {
+  column-count: 2;
+  column-gap: 14px;
+  margin: 1.5em 0;
+}
+
+@media (min-width: 900px) {
+  .article-gallery {
+    column-count: 3;
+    column-gap: 16px;
+  }
+}
+
+.article-gallery figure {
+  margin: 0 0 14px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  text-align: center;
+}
+
+.article-gallery figure img {
+  width: 100%;
+  margin: 0;
+}
+
+.article-gallery figcaption {
+  margin-top: 6px;
+  font-size: var(--text-2xs);
+  line-height: 1.35;
+  /* Pixiv 链接很长，窄列里要允许在任意位置换行，避免撑破列宽 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.article-gallery figcaption a {
+  color: var(--article-link-color);
+}
+
 
 /* ============================================================
    9. 表格
