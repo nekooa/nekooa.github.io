@@ -40,11 +40,11 @@
   --divider-text-opacity: 0.6;
 
   /* 文章装饰 */
-  --slogan-color: #e91e63;
-  --slogan-text-shadow: 0 2px 8px rgba(233, 30, 99, 0.25);
-  --thoughts-color: #b06a8c;
-  --thoughts-bg: rgba(255, 235, 245, 0.5);
-  --thoughts-border: #f8bbd0;
+  --slogan-color: #006689;
+  --slogan-text-shadow: 0 2px 8px rgba(59, 122, 191, 0.2);
+  --thoughts-color: #006689;
+  --thoughts-bg: rgba(209, 229, 244, 0.3);
+  --thoughts-border: #C3E8FF;
   --announcement-color: #5d6d7e;
   --announcement-bg: #f0f3f5;
   --announcement-border: #b0bec5;
@@ -76,11 +76,11 @@
   --divider-text-opacity: 0.8;
 
   /* 文章装饰 */
-  --slogan-color: #f48fb1;
-  --slogan-text-shadow: 0 2px 12px rgba(244, 143, 177, 0.35);
-  --thoughts-color: #f8bbd0;
-  --thoughts-bg: rgba(255, 210, 225, 0.08);
-  --thoughts-border: #f06292;
+  --slogan-color: #91c0f0;
+  --slogan-text-shadow: 0 2px 12px rgba(145, 192, 240, 0.35);
+  --thoughts-color: #b8d8f8;
+  --thoughts-bg: rgba(30, 60, 90, 0.15);
+  --thoughts-border: #4a7ca5;
   --announcement-color: #b0bec5;
   --announcement-bg: #1c2529;
   --announcement-border: #455a64;
@@ -112,11 +112,11 @@
     --divider-text-opacity: 0.8;
 
     /* 文章装饰 */
-    --slogan-color: #f48fb1;
-    --slogan-text-shadow: 0 2px 12px rgba(244, 143, 177, 0.35);
-    --thoughts-color: #f8bbd0;
-    --thoughts-bg: rgba(255, 210, 225, 0.08);
-    --thoughts-border: #f06292;
+    --slogan-color: #91c0f0;
+    --slogan-text-shadow: 0 2px 12px rgba(145, 192, 240, 0.35);
+    --thoughts-color: #b8d8f8;
+    --thoughts-bg: rgba(30, 60, 90, 0.15);
+    --thoughts-border: #4a7ca5;
     --announcement-color: #b0bec5;
     --announcement-bg: #1c2529;
     --announcement-border: #455a64;

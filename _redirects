@@ -1,0 +1,48 @@
+# 旧地址迁移：文章 / 视频移入 /articles 与 /videos 后，
+# 让外部链接、搜索引擎里收录的旧 URL 继续可用。
+# 语法：旧路径 新路径 状态码
+
+/article /articles/article 301
+/article2 /articles/article2 301
+/article3 /articles/article3 301
+/article4 /articles/article4 301
+/article5 /articles/article5 301
+/article6 /articles/article6 301
+/article0721 /articles/article0721 301
+/article8 /articles/article8 301
+/article9 /articles/article9 301
+/article10 /articles/article10 301
+/article11 /articles/article11 301
+
+/video1 /videos/video1 301
+/video2 /videos/video2 301
+/video3 /videos/video3 301
+/video4 /videos/video4 301
+/video5 /videos/video5 301
+/video6 /videos/video6 301
+/video7 /videos/video7 301
+/video8 /videos/video8 301
+/video9 /videos/video9 301
+
+# 带 .html 的旧地址（Pages 不会自动去掉扩展名）
+/article.html /articles/article 301
+/article2.html /articles/article2 301
+/article3.html /articles/article3 301
+/article4.html /articles/article4 301
+/article5.html /articles/article5 301
+/article6.html /articles/article6 301
+/article0721.html /articles/article0721 301
+/article8.html /articles/article8 301
+/article9.html /articles/article9 301
+/article10.html /articles/article10 301
+/article11.html /articles/article11 301
+
+/video1.html /videos/video1 301
+/video2.html /videos/video2 301
+/video3.html /videos/video3 301
+/video4.html /videos/video4 301
+/video5.html /videos/video5 301
+/video6.html /videos/video6 301
+/video7.html /videos/video7 301
+/video8.html /videos/video8 301
+/video9.html /videos/video9 301

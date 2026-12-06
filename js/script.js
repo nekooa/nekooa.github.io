@@ -6,6 +6,8 @@
  * （或你选择的任何更新版本）的条款重新发布和/或修改它。
  * 本文件按"无任何担保"分发，详见仓库根目录的 LICENSE。
  */
+
+
 /* =========================
    常量配置
 ========================= */
@@ -23,15 +25,14 @@ const CONFIG = {
   HITOKOTO_CACHE_DURATION: 5 * 1000,
   // 加载屏最短停留时间
   MIN_LOAD_TIME: 450,
-  // 代码高亮按需加载：首页/列表页不再下载 120KB 的 highlight.js
-  HIGHLIGHT_BASE: 'vendor/highlight.js/11.9.0/',
+  // 代码高亮按需加载
+  HIGHLIGHT_BASE: '/vendor/highlight.js/11.9.0/',
 };
 
 const prefersDarkMQ = window.matchMedia('(prefers-color-scheme: dark)');
 const mobileMQ = window.matchMedia('(max-width: 768px)');
 
 // 低性能模式（默认关闭）：开启时去除所有动画与模糊效果
-// 迁移旧版动画开关设置：旧 animations-enabled=false → 低性能模式开启
 let lowPerfMode = localStorage.getItem('low-performance-mode');
 if (lowPerfMode === null && localStorage.getItem('animations-enabled') !== null) {
   lowPerfMode = localStorage.getItem('animations-enabled') === 'false' ? 'true' : 'false';
@@ -41,8 +42,11 @@ localStorage.removeItem('animations-enabled');
 applyPerformanceMode(lowPerfMode === 'true');
 // 隐藏歌词（默认关闭 = 显示歌词）：html 添加 hide-lyric 类后由 CSS 强制隐藏 #xf-lyric
 applyLyricVisibility(localStorage.getItem('hide-lyric') === 'true');
-// 筑紫A丸字体（默认关闭）：开启时才引用 'MyFont' 并下载 font.woff2
+// 筑紫A丸字体（默认关闭）
 applyCustomFont(localStorage.getItem('custom-font') === 'true');
+
+
+
 
 /* =========================
    加载屏
@@ -77,6 +81,71 @@ const LOADER_TIPS = [
   inner.appendChild(el);
 })();
 
+
+
+
+/* =========================
+   主题切换 ripple（View Transitions API）
+   从 originEl 中心圆形扩散揭示新主题界面。
+   浏览器自动处理新旧快照叠层，无需 DOM 克隆。
+========================= */
+const THEME_RIPPLE_DURATION = 700;  // 与 CSS animation-duration 一致
+let themeRippleToken = 0;
+
+function themeSwitchRipple(originEl, applyFn) {
+  const token = ++themeRippleToken;
+
+  // 减少动态 / 低性能模式 / 不支持 API：直接切换
+  const reduceMotion =
+    document.documentElement.classList.contains('animations-off') ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  if (reduceMotion || !document.startViewTransition) {
+    applyFn();
+    return;
+  }
+
+  // 起点：originEl 中心；元素不可见时退化为视口中心
+  let cx = window.innerWidth / 2;
+  let cy = window.innerHeight / 2;
+  if (originEl && originEl.isConnected) {
+    const rect = originEl.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      cx = rect.left + rect.width / 2;
+      cy = rect.top + rect.height / 2;
+    }
+  }
+
+  // 扩散终点：覆盖到视口最远角 115%
+  const maxR = Math.hypot(
+    Math.max(cx, window.innerWidth - cx),
+    Math.max(cy, window.innerHeight - cy)
+  ) * 1.15;
+
+  // 写入 CSS 变量供 ::view-transition-new(root) 的 keyframes 使用
+  const html = document.documentElement;
+  html.style.setProperty('--rx', cx + 'px');
+  html.style.setProperty('--ry', cy + 'px');
+  html.style.setProperty('--r', maxR + 'px');
+
+  // 开始 View Transition：浏览器截取旧快照 → 执行 applyFn → 截取新快照 → 播放动画
+  const transition = document.startViewTransition(() => {
+    if (token !== themeRippleToken) return;
+    applyFn();
+  });
+
+  // 动画结束后清理变量
+  transition.finished.then(() => {
+    if (token !== themeRippleToken) return;
+    html.style.removeProperty('--rx');
+    html.style.removeProperty('--ry');
+    html.style.removeProperty('--r');
+  }).catch(() => {});
+}
+
+
+
+
 /* =========================
    全局变量与初始化
 ========================= */
@@ -85,18 +154,54 @@ const ThemeManager = {
   getTheme() {
     return document.documentElement.getAttribute('data-theme') || 'auto';
   },
-  setTheme(theme) {
+
+  // 解析目标主题在当前颜色主题下的背景色
+  resolveBg(theme) {
+    const isDark = theme === 'dark' || (theme === 'auto' && prefersDarkMQ.matches);
+    if (typeof ColorThemeManager !== 'undefined') {
+      const vars = ColorThemeManager.themes[ColorThemeManager.getColor()]?.[isDark ? 'dark' : 'light'];
+      if (vars && vars['--color-bg']) return vars['--color-bg'];
+    }
+    return isDark ? '#1F1A1C' : '#FFFBFF';
+  },
+
+  // 应用主题（无动画）
+  applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(this.STORAGE_KEY, theme);
     this.updateMetaThemeColor();
     if (document.querySelector('.giscus')) {
       updateGiscusContext();
     }
-    // 安全调用：若 ColorThemeManager 已定义，则重新应用颜色
     if (typeof ColorThemeManager !== 'undefined') {
       ColorThemeManager.applyColor(ColorThemeManager.getColor());
     }
   },
+
+  /** 切换主题（带动画）：ripple 从 originEl 扩散；主题未变化时不播动画 */
+  setTheme(theme, originEl) {
+    // 值没变（点「完成」时主题未改动）或无起点元素：直接应用，不播 ripple
+    if (!originEl || theme === this.getTheme()) {
+      this.applyTheme(theme);
+      return;
+    }
+
+    // 解析当前的实际明暗模式
+    const currentTheme = this.getTheme();
+    const wasDark = currentTheme === 'dark' ||
+      (currentTheme === 'auto' && prefersDarkMQ.matches);
+    const willBeDark = theme === 'dark' ||
+      (theme === 'auto' && prefersDarkMQ.matches);
+
+    // 视觉效果没变（如：深色系统下 auto → dark）直接应用
+    if (wasDark === willBeDark) {
+      this.applyTheme(theme);
+      return;
+    }
+
+    themeSwitchRipple(originEl, () => this.applyTheme(theme));
+  },
+
   updateMetaThemeColor() {
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) {
@@ -114,9 +219,10 @@ const ThemeManager = {
     }
     meta.content = color;
   },
+
   init() {
     const saved = localStorage.getItem(this.STORAGE_KEY) || 'auto';
-    this.setTheme(saved);
+    this.applyTheme(saved);  // 初始化不带动画
     prefersDarkMQ.addEventListener('change', () => {
       if (this.getTheme() === 'auto') {
         this.updateMetaThemeColor();
@@ -125,22 +231,37 @@ const ThemeManager = {
   }
 };
 
-/* =========================
-   头图 ripple 切换
-   换主题色时，新头图先等 0.3s，再从中心用圆形遮罩扩散出来。
-   动画期间旧图仍在底下，扩散完成后才把 src 写回 <img> 并移除覆盖层，
-   所以不会出现「图先变、动画后到」的错位。
-========================= */
-const HERO_RIPPLE_DELAY = 300;   // 延迟多久开始扩散（ms）
-const HERO_RIPPLE_DURATION = 700; // 扩散时长（ms），与 .header-ripple 的 transition 一致
-let heroRippleToken = 0;
+// 颜色主题切换（从 .theme-color-btn 扩散）
+function switchColorThemeAnimated(colorName, originBtn) {
+  themeSwitchRipple(originBtn, () => {
+    // 1. 清理残留的头图淡入层
+    const heroImg = document.querySelector('.home-header');
+    if (heroImg) settleHeroLayers(heroImg);
+
+    // 2. 应用颜色主题（头图瞬间切换，此时已被覆盖层遮住）
+    if (typeof ColorThemeManager !== 'undefined') {
+      ColorThemeManager.applyColor(colorName);
+    }
+
+    // 3. 刷新 Giscus
+    if (document.querySelector('.giscus')) {
+      updateGiscusContext();
+    }
+  });
+}
+
+//深浅色切换（从 themeSelect 扩散）
+function switchThemeMode(theme, themeSelectEl) {
+  ThemeManager.setTheme(theme, themeSelectEl);
+}
+
+
+
 
 /* =========================
    头图：同主题随机轮播
-   每个颜色主题有 4 张头图，每 8 秒随机换一张（不与当前重复）。
-   轮播用淡入淡出；用户主动换主题色时仍沿用上面的 ripple 动画。
 ========================= */
-const HERO_ROTATE_INTERVAL = 8000;
+const HERO_ROTATE_INTERVAL = 8000;  //每 8 秒随机换一张
 const HERO_FADE_DURATION = 700;
 const heroIndexByColor = Object.create(null);
 const heroPreloaded = new Set();
@@ -243,7 +364,7 @@ document.addEventListener('visibilitychange', () => {
 function settleHeroLayers(heroImg) {
   const container = heroImg.closest('.header-container');
   if (!container) return null;
-  container.querySelectorAll('.header-ripple, .header-fade').forEach(layer => {
+  container.querySelectorAll('.header-fade').forEach(layer => {
     const src = layer.getAttribute('data-src');
     if (src) heroImg.src = src;
     layer.remove();
@@ -307,89 +428,8 @@ function crossfadeHeroImage(heroImg, targetSrc) {
   }
 }
 
-function swapHeroImage(heroImg, targetSrc, options = {}) {
-  const delay = options.delay ?? HERO_RIPPLE_DELAY;
-  const duration = options.duration ?? HERO_RIPPLE_DURATION;
-  const token = ++heroRippleToken;
 
-  // 上一次切换（ripple 或轮播淡入）还没结束：直接落定，避免两层新图叠在一起
-  const container = settleHeroLayers(heroImg);
 
-  const still =
-    document.documentElement.classList.contains('animations-off') ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (still || !container) {
-    heroImg.src = targetSrc;
-    return;
-  }
-
-  // 延迟从「点击换色」开始算，而不是从图片加载完开始算，
-  // 这样缓存命中时是稳稳的 0.3s；网络慢时以加载完成为准。
-  const startedAt = performance.now();
-
-  // 预加载 + 解码：onload 只代表下载完，位图可能还没解码，
-  // 那时开始扩散会先露出旧图再「跳」一下。decode() 完成后再播才干净。
-  const preload = new Image();
-  preload.decoding = 'async';
-  let ready = false;
-  const onReady = () => {
-    if (ready || token !== heroRippleToken) return;
-    ready = true;
-    const wait = Math.max(0, delay - (performance.now() - startedAt));
-    window.setTimeout(() => reveal(wait), wait);
-  };
-  preload.onload = onReady;          // decode 不可用/失败时的兜底
-  preload.onerror = () => {
-    if (token === heroRippleToken) heroImg.src = targetSrc;
-  };
-  preload.src = targetSrc;
-  if (typeof preload.decode === 'function') {
-    preload.decode().then(onReady).catch(() => {});
-  }
-
-  function reveal(wait) {
-    if (token !== heroRippleToken) return;
-
-    const layer = document.createElement('img');
-    layer.className = 'header-ripple';
-    layer.alt = '';
-    layer.setAttribute('aria-hidden', 'true');
-    layer.setAttribute('data-src', targetSrc);
-    layer.decoding = 'async';
-    layer.src = targetSrc;
-    container.appendChild(layer);
-
-    // 先让浏览器吃到起始态 circle(0%)，下一帧再切终态，过渡才会跑
-    void layer.offsetWidth;
-
-    let fallbackTimer = 0;
-    const raf = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        if (token !== heroRippleToken) return;
-        layer.style.clipPath = 'circle(72% at 50% 50%)';
-      });
-    });
-
-    const finish = () => {
-      if (token !== heroRippleToken) return;
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(fallbackTimer);
-      layer.removeEventListener('transitionend', onEnd);
-      heroImg.src = targetSrc;
-      layer.remove();
-      heroRippleToken++; // 作废本轮，兜底定时器不会再动
-    };
-
-    const onEnd = (event) => {
-      if (event.propertyName === 'clip-path') finish();
-    };
-
-    layer.addEventListener('transitionend', onEnd);
-    // 兜底：过渡事件没来（切标签页、被中断）也要把图落定
-    fallbackTimer = window.setTimeout(finish, wait + duration + 250);
-  }
-}
 
 /* =========================
    主题颜色管理器
@@ -407,7 +447,7 @@ const ColorThemeManager = {
         '--accent-soft': 'rgba(255,216,231,0.7)',
         '--color-svg': '#352f31',
         '--sidebar-bg': 'rgba(240,240,240)',
-        '--sidebar-a': 'rgba(106,106,106,0.2)',
+        '--sidebar-a': 'rgba(106,106,106,0.14)',
         '--sidebar-bg-mobile': 'rgba(247,236,244,0.8)',
         '--card-bg': '#FAF2F8',
         '--surface-container-high': '#F2E6EF',
@@ -457,7 +497,7 @@ const ColorThemeManager = {
         '--accent-soft': 'rgba(255,179,207,0.25)',
         '--color-svg': '#fed9e6',
         '--sidebar-bg': 'rgba(30,30,30)',
-        '--sidebar-a': 'rgba(106,106,106,0.25)',
+        '--sidebar-a': 'rgba(106,106,106,0.18)',
         '--sidebar-bg-mobile': 'rgba(49,38,42,0.8)',
         '--card-bg': '#2A2125',
         '--surface-container-high': '#33272F',
@@ -510,7 +550,7 @@ const ColorThemeManager = {
         '--accent-soft': '#C3E8FF',
         '--color-svg': '#2f4554',
         '--sidebar-bg': '#EFF5F8',
-        '--sidebar-a': 'rgba(106,106,106,0.2)',
+        '--sidebar-a': 'rgba(106,106,106,0.14)',
         '--sidebar-bg-mobile': 'rgba(231,240,245,0.8)',
         '--card-bg': '#EFF5F8',
         '--surface-container-high': '#E7EFF6',
@@ -560,7 +600,7 @@ const ColorThemeManager = {
         '--accent-soft': 'rgba(145,192,240,0.25)',
         '--color-svg': '#c8ddf0',
         '--sidebar-bg': 'rgba(20,28,36)',
-        '--sidebar-a': 'rgba(100,130,160,0.25)',
+        '--sidebar-a': 'rgba(100,130,160,0.18)',
         '--sidebar-bg-mobile': 'rgba(25,35,45,0.85)',
         '--card-bg': '#1E2529',
         '--surface-container-high': '#242E36',
@@ -613,7 +653,7 @@ const ColorThemeManager = {
         '--accent-soft': '#D8EB9A',
         '--color-svg': '#2F3229',
         '--sidebar-bg': '#F5F4E8',
-        '--sidebar-a': 'rgba(70,72,60,0.2)',
+        '--sidebar-a': 'rgba(70,72,60,0.14)',
         '--sidebar-bg-mobile': 'rgba(245,244,232,0.85)',
         '--card-bg': '#F5F4E8',
         '--surface-container-high': '#E9E9DC',
@@ -663,7 +703,7 @@ const ColorThemeManager = {
         '--accent-soft': 'rgba(188,206,129,0.25)',
         '--color-svg': '#E4E3D7',
         '--sidebar-bg': '#1C1F16',
-        '--sidebar-a': 'rgba(188,206,129,0.2)',
+        '--sidebar-a': 'rgba(188,206,129,0.18)',
         '--sidebar-bg-mobile': 'rgba(27,28,21,0.85)',
         '--card-bg': '#1B1C15',
         '--surface-container-high': '#292B23',
@@ -720,7 +760,7 @@ const ColorThemeManager = {
     return prefersDarkMQ.matches;
   },
 
-  applyColor(name, options = {}) {
+  applyColor(name) {
     const mode = this.isDarkMode() ? 'dark' : 'light';
     const vars = this.themes[name]?.[mode] || this.themes.blue[mode];
 
@@ -762,17 +802,15 @@ const ColorThemeManager = {
     }
 
     // 切换主页头图，并启动同主题随机轮播
+    // 主题 ripple 已覆盖全屏时瞬间切换即可；初始化 / 跟随系统时本来就是瞬时的
     const heroImg = document.querySelector('.home-header');
     if (heroImg) {
       const sources = getHeroSources(heroImg, name);
       const index = Math.min(heroIndexByColor[name] || 0, Math.max(sources.length - 1, 0));
       const targetSrc = sources[index];
       if (targetSrc && heroImg.src !== new URL(targetSrc, location.href).href) {
-        if (options.animateHero) {
-          swapHeroImage(heroImg, targetSrc);
-        } else {
-          heroImg.src = targetSrc;
-        }
+        settleHeroLayers(heroImg);   // 收掉未完成的轮播淡入层，避免叠图
+        heroImg.src = targetSrc;
       }
       startHeroRotation(heroImg, name, sources, index);
     } else {
@@ -783,13 +821,20 @@ const ColorThemeManager = {
     if (typeof ThemeManager !== 'undefined') ThemeManager.updateMetaThemeColor();
   },
 
-  setColor(name) {
+  /** 用户主动换色：ripple 从被点的 .theme-color-btn 扩散；颜色未变化时不播动画 */
+  setColor(name, originBtn) {
+    const changed = this.getColor() !== name;
     localStorage.setItem(this.STORAGE_KEY, name);
-    // 只有用户主动换色才播头图 ripple；初始化/跟随系统时直接换
-    this.applyColor(name, { animateHero: true });
-    if (document.querySelector('.giscus')) {
-      updateGiscusContext();
+
+    if (!originBtn || !changed) {
+      // 无起点元素（程序调用）或颜色未变：直接切换，不播 ripple
+      this.applyColor(name);
+      if (document.querySelector('.giscus')) {
+        updateGiscusContext();
+      }
+      return;
     }
+    switchColorThemeAnimated(name, originBtn);
   },
 
   updateActiveButton(name) {
@@ -810,6 +855,9 @@ const ColorThemeManager = {
     });
   }
 };
+
+
+
 
 /* =========================
    动画执行
@@ -862,12 +910,12 @@ function playEnterAnimation(selectors) {
   });
 }
 
+
+
+
 /* =========================
    页面元信息同步
 ========================= */
-// SPA 切页只替换 body 内的区块，<head> 不会随之改变，
-// 因此必须在这里把新页面的标题与 SEO 元信息同步过来，
-// 否则浏览器标签页会一直停留在上一页的标题上。
 const PAGE_META_FIELDS = [
   ['meta[name="description"]', 'content'],
   ['link[rel="canonical"]', 'href'],
@@ -891,6 +939,9 @@ function syncPageMeta(doc) {
     if (value !== null) local.setAttribute(attr, value);
   });
 }
+
+
+
 
 /* =========================
    页面加载
@@ -922,7 +973,7 @@ function pageKey(path) {
   return (p === '' || p === 'index') ? 'index' : p;
 }
 
-/* 顶部 2px 进度条：任何一次点击都立刻有视觉反馈 */
+/* 顶部进度条 */
 function showNavProgress() {
   let bar = document.getElementById('nav-progress');
   if (!bar) {
@@ -933,8 +984,8 @@ function showNavProgress() {
   }
   bar.style.transition = 'none';
   bar.style.width = '0%';
-  bar.style.background = '';       // 上一次失败留下的红色要清掉
-  void bar.offsetWidth;            // 强制回流，让 0% 立即生效
+  bar.style.background = '';
+  void bar.offsetWidth;
   bar.style.transition = '';
   bar.classList.add('visible');
   requestAnimationFrame(() => { bar.style.width = '72%'; });
@@ -961,7 +1012,7 @@ function finishNavProgress(success) {
   if (!success) bar.style.background = 'var(--error)';
 }
 
-/* 轻量提示条：加载失败时告诉用户发生了什么，而不是静静地卡住 */
+/* 轻量提示条 */
 let navToastTimer = null;
 function showNavToast(message, timeout = 4000) {
   let toast = document.getElementById('nav-toast');
@@ -978,12 +1029,7 @@ function showNavToast(message, timeout = 4000) {
   navToastTimer = setTimeout(() => toast.classList.remove('visible'), timeout);
 }
 
-/**
- * 取页面 HTML。
- * - 同一个路径同时只发一个请求（预取在路上时点下去 = 直接搭车，不重复下载）
- * - 带硬超时，慢请求不会把整站锁死
- * - 命中缓存（60s）直接返回，翻回来是 0 延迟
- */
+/* 取页面 HTML */
 function requestPage(url) {
   const existing = inflightFetches.get(url);
   if (existing) return existing;
@@ -1030,6 +1076,18 @@ function fetchPageHTML(url) {
 async function loadPage(url, addToHistory = true) {
   const seq = ++navSeq;
 
+  // url 可能带查询串（如 /PAGEarticle?tag=niri）：
+  // 静态站点 HTML 与查询无关，拉取时只看 pathname，
+  // 地址栏与筛选初始化则保留完整查询串。
+  let targetUrl;
+  try {
+    targetUrl = new URL(url, location.href);
+  } catch (err) {
+    targetUrl = new URL(location.href);
+  }
+  const fetchPath = targetUrl.pathname;
+  const navTarget = fetchPath + targetUrl.search;
+
   const settingsDialog = document.getElementById('settingsDialog');
   if (settingsDialog && settingsDialog.classList.contains('open')) {
     settingsDialog.classList.remove('open');
@@ -1041,8 +1099,8 @@ async function loadPage(url, addToHistory = true) {
   let navOk = true;
 
   try {
-    const text = await fetchPageHTML(url);
-    if (seq !== navSeq) return;             // 已经被更新的导航取代
+    const text = await fetchPageHTML(fetchPath);
+    if (seq !== navSeq) return;
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(text, 'text/html');
@@ -1200,7 +1258,7 @@ async function loadPage(url, addToHistory = true) {
     // 4.初始化新页面内容
     syncPageMeta(doc);
     initCodeBoxes();
-    initArticleFilters();
+    initArticleFilters(navTarget);
     playEnterAnimation(
       '.content, .home-content, .card, .home-link-card, .about-card, ' +
       '.profile-card, .article-card, .header-container, .article-header, ' +
@@ -1212,20 +1270,20 @@ async function loadPage(url, addToHistory = true) {
     Calendar.init();
     if (document.querySelector('.giscus')) {
       if (giscusInitialized) {
-        updateGiscusContext(location.pathname);
+        updateGiscusContext(fetchPath);
       } else {
-        initGiscus();
+        initGiscus(fetchPath);
       }
     }
     ColorThemeManager.applyColor(ColorThemeManager.getColor());
 
     if (addToHistory) {
-      history.pushState(null, '', url);
+      history.pushState(null, '', navTarget);
     }
 
-    window.__lastLoadedPath = url;
+    window.__lastLoadedPath = navTarget;
 
-    markActiveSidebarLink(url);
+    markActiveSidebarLink(navTarget);
   } catch (err) {
     // 被后一次点击顶掉：什么都不用做，新的导航接管了
     if (seq !== navSeq || (err && err.message === 'SUPERSEDED')) return;
@@ -1256,6 +1314,9 @@ function markActiveSidebarLink(targetPath) {
     });
   }, 120);
 }
+
+
+
 
 /* =========================
    链接绑定 + 预取
@@ -1306,13 +1367,12 @@ function prefetchAllowed() {
 }
 
 function isTopLevelPagePath(pathname) {
-  return pathname === '/' || /^\/[^/]+$/.test(pathname);
+  return pathname === '/' ||
+    /^\/[^/]+$/.test(pathname) ||
+    /^\/(?:articles|videos)\/[^/]+$/.test(pathname);
 }
 
-/**
- * 首屏稳定后，空闲时预取侧边栏几页。
- * 这样最常见的那几次点击（主页 ↔ 文章 ↔ 视频）几乎不用等。
- */
+/* 首屏稳定后，空闲时预取侧边栏几页 */
 function warmUpNavigation() {
   if (!prefetchAllowed()) return;
 
@@ -1360,8 +1420,12 @@ function bindLinks() {
     if (url.origin !== location.origin) return null;   // 站外链接
     // 只接管站点根目录下的单段页面；/mikutap/ 这类子应用交给浏览器整页加载
     if (!isTopLevelPagePath(url.pathname)) return null;
-    // 点的就是当前页：拦下来只滚回顶部，不重新加载
-    if (pageKey(url.pathname) === pageKey(location.pathname)) return { samePage: true };
+    // 点的就是当前页：拦下来只滚回顶部，不重新加载；
+    // 但同页不同查询串（如筛选标签变化）仍要走 SPA 重新渲染
+    if (pageKey(url.pathname) === pageKey(location.pathname)) {
+      if (url.search !== location.search) return url;
+      return { samePage: true };
+    }
 
     return url;
   };
@@ -1380,7 +1444,7 @@ function bindLinks() {
     }
 
     markActiveSidebarLink(url.pathname);
-    loadPage(url.pathname);
+    loadPage(url.pathname + url.search);
   });
 
   // 鼠标移上/键盘聚焦就开始预取：等到真的点下去，内容往往已经在缓存里了
@@ -1398,6 +1462,9 @@ function bindLinks() {
 
   warmUpNavigation();
 }
+
+
+
 
 /* =========================
    空格键：只交给播放器，不滚动页面
@@ -1417,6 +1484,554 @@ function bindSpaceKey() {
     e.preventDefault();
   });
 }
+
+
+
+
+/* =========================
+   文章分类 / 标签筛选（PAGEarticle）
+========================= */
+function initArticleFilters(targetUrl) {
+  const root = document.querySelector('.article-filters');
+  if (!root || root.dataset.bound === 'true') return;
+  root.dataset.bound = 'true';
+
+  const content = root.closest('.content');
+  if (!content) return;
+
+  const cards = Array.from(content.querySelectorAll(':scope > a[data-category]'));
+  const tabs = Array.from(root.querySelectorAll('.category-tab'));
+  const field = root.querySelector('.tag-filter-field');
+  const panel = root.querySelector('.tag-filter-panel');
+  const chipsWrap = root.querySelector('.tag-filter-chips');
+  const placeholder = root.querySelector('.tag-filter-placeholder');
+  const options = Array.from(root.querySelectorAll('.tag-option'));
+  const clearBtn = root.querySelector('.tag-filter-clear');
+  const hint = root.querySelector('.tag-filter-hint');
+  const emptyEl = content.querySelector('.articles-empty');
+  if (!cards.length || !tabs.length || !field || !panel || !chipsWrap) return;
+
+  const MAX_TAGS = 3;
+  const validTags = new Set(options.map((opt) => opt.dataset.tag));
+  const state = { category: '全部', tags: new Set() };
+  let closeTimer = 0;
+  let switchTimer = 0;
+  let cardFadeTimer = 0;
+  let cardFadeToken = 0;
+  let initialized = false;       // 首帧不播 empty 动画
+  let fieldWidthToken = 0;      // field 高度动画去抖
+  let emptyAnimToken = 0;        // empty 出入场去抖
+
+  // 从 URL 读取初始状态（文章页的 #标签 链接会带 ?tag=）
+  // SPA 切页时 location 还是旧地址，因此优先用调用方传入的目标地址
+  const params = new URLSearchParams(
+    (targetUrl ? new URL(targetUrl, location.href) : location).search
+  );
+  const urlCat = params.get('cat');
+  if (urlCat && tabs.some((tab) => tab.dataset.category === urlCat)) {
+    state.category = urlCat;
+  }
+  const urlTags = params.getAll('tag').filter((tag) => validTags.has(tag));
+  urlTags.slice(0, MAX_TAGS).forEach((tag) => state.tags.add(tag));
+  const urlTagsClamped = urlTags.length > MAX_TAGS;
+
+  function syncUrl() {
+    const query = new URLSearchParams();
+    if (state.category !== '全部') query.set('cat', state.category);
+    state.tags.forEach((tag) => query.append('tag', tag));
+    const qs = query.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  }
+
+//动画
+  const reduceMotion = () => (
+    document.documentElement.classList.contains('animations-off') ||
+    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  );
+
+  /** FLIP：记录位置 → 执行增删 → 反向回放位移动画 */
+  function flipReflow(container, mutate) {
+    if (!container || reduceMotion()) { mutate(); return; }
+
+    const firstRects = new Map();
+    Array.from(container.children).forEach((el) => {
+      if (el.hidden || el.classList.contains('is-disappearing')) return;
+      firstRects.set(el, el.getBoundingClientRect());
+    });
+
+    mutate();
+
+    const moved = [];
+    Array.from(container.children).forEach((el) => {
+      if (el.hidden || el.classList.contains('is-appearing') || el.classList.contains('is-disappearing')) return;
+      const f = firstRects.get(el);
+      if (!f) return;
+      const l = el.getBoundingClientRect();
+      const dx = f.left - l.left;
+      const dy = f.top - l.top;
+      if (!dx && !dy) return;
+      el.style.transition = 'none';
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+      moved.push(el);
+    });
+
+    if (!moved.length) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        moved.forEach((el) => {
+          el.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)';
+          el.style.transform = '';
+        });
+        setTimeout(() => {
+          moved.forEach((el) => { el.style.transition = ''; el.style.transform = ''; });
+        }, 320);
+      });
+    });
+  }
+
+  /** field 宽度过渡动画（高度由 CSS 锁死 40px，不动画） */
+  function animateFieldWidth(startW) {
+    const endW = field.offsetWidth;
+    if (Math.abs(startW - endW) < 1 || reduceMotion()) return;
+
+    const token = ++fieldWidthToken;
+    field.style.transition = 'none';
+    field.style.width = startW + 'px';
+    void field.offsetHeight;
+    field.style.transition = 'width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    field.style.width = endW + 'px';
+
+    const cleanup = () => {
+      if (token !== fieldWidthToken) return;
+      field.style.transition = '';
+      field.style.width = '';
+    };
+    const onEnd = (e) => {
+      if (e.propertyName !== 'width') return;
+      field.removeEventListener('transitionend', onEnd);
+      cleanup();
+    };
+    field.addEventListener('transitionend', onEnd);
+    setTimeout(() => {
+      field.removeEventListener('transitionend', onEnd);
+      cleanup();
+    }, 400);
+  }
+
+  /** 构建 field 内 tag-chip 元素 */
+  function buildChip(tag) {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.dataset.tag = tag;
+
+    const label = document.createElement('span');
+    label.className = 'tag-chip-label';
+    label.textContent = '# ' + tag;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'tag-chip-remove';
+    remove.dataset.tag = tag;
+    remove.setAttribute('aria-label', '移除标签 ' + tag);
+    remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+    chip.appendChild(label);
+    chip.appendChild(remove);
+    return chip;
+  }
+
+  // 渲染：field 内 chip
+  // animate=true 时增量 diff + FLIP 补位 + field 宽度动画
+  function renderChips(animate) {
+    const useAnim = animate && !reduceMotion();
+
+    if (!useAnim) {
+      chipsWrap.innerHTML = '';
+      state.tags.forEach((tag) => chipsWrap.appendChild(buildChip(tag)));
+      if (placeholder) placeholder.hidden = state.tags.size > 0;
+      return;
+    }
+
+    // 收集现有 chip；正在消失但标签回到选中态的则取消消失
+    const existing = new Map();
+    chipsWrap.querySelectorAll('.tag-chip').forEach((chip) => {
+      if (chip.classList.contains('is-disappearing')) {
+        if (state.tags.has(chip.dataset.tag)) {
+          chip.classList.remove('is-disappearing');
+          existing.set(chip.dataset.tag, chip);
+        }
+        return;
+      }
+      existing.set(chip.dataset.tag, chip);
+    });
+
+    let hasRemovals = false;
+
+    // 移除不在 state 中的 chip：渐隐下沉 → 摘除（带 field 宽度动画）
+    existing.forEach((chip, tag) => {
+      if (state.tags.has(tag)) return;
+      hasRemovals = true;
+      chip.classList.add('is-disappearing');
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        chip.removeEventListener('animationend', onEnd);
+        if (state.tags.has(tag)) { chip.classList.remove('is-disappearing'); return; }
+        setTimeout(() => {
+          const startW = field.offsetWidth;
+          chip.remove();
+          if (placeholder) placeholder.hidden = state.tags.size > 0;
+          animateFieldWidth(startW);              // 宽度平滑收缩
+        }, 100);
+      };
+      const onEnd = (e) => { if (e.animationName === 'tag-chip-out') finish(); };
+      chip.addEventListener('animationend', onEnd);
+      setTimeout(finish, 400);
+    });
+
+    // 添加新 chip：渐显上浮（带 field 宽度动画）
+    const toAdd = [];
+    state.tags.forEach((tag) => {
+      if (!existing.has(tag)) toAdd.push(tag);
+    });
+    if (toAdd.length) {
+      const startW = field.offsetWidth;
+      toAdd.forEach((tag) => {
+        const chip = buildChip(tag);
+        chip.classList.add('is-appearing');
+        chipsWrap.appendChild(chip);
+        chip.addEventListener('animationend', function onEnd(e) {
+          if (e.animationName !== 'tag-chip-in') return;
+          chip.classList.remove('is-appearing');
+          chip.removeEventListener('animationend', onEnd);
+        });
+      });
+      animateFieldWidth(startW);                  // 宽度平滑扩展
+    }
+
+    // 只在没有 chip 正在移除时才同步更新 placeholder
+    if (!hasRemovals) {
+      if (placeholder) placeholder.hidden = state.tags.size > 0;
+    }
+  }
+
+  // 渲染：panel 内选项（FLIP + 出入场）
+  function renderOptions(animate) {
+    const full = state.tags.size >= MAX_TAGS;
+    const container = options[0] ? options[0].parentElement : null;
+
+    if (!animate || reduceMotion() || !container) {
+      options.forEach((opt) => {
+        const selected = state.tags.has(opt.dataset.tag);
+        opt.hidden = selected;
+        opt.disabled = !selected && full;
+      });
+      if (hint) hint.hidden = !full;
+      return;
+    }
+
+    options.forEach((opt) => opt.classList.remove('is-removing', 'is-appearing'));
+
+    const toShow = [];
+    const toHide = [];
+    options.forEach((opt) => {
+      const selected = state.tags.has(opt.dataset.tag);
+      const willHide = selected;
+      opt.disabled = !selected && full;
+      if (opt.hidden === willHide) return;
+      if (willHide) toHide.push(opt);
+      else toShow.push(opt);
+    });
+
+    if (hint) hint.hidden = !full;
+    if (!toHide.length && !toShow.length) return;
+
+    const applyVisibility = () => {
+      flipReflow(container, () => {
+        toHide.forEach((opt) => {
+          opt.classList.remove('is-removing');
+          opt.hidden = true;
+        });
+        toShow.forEach((opt) => { opt.hidden = false; });
+      });
+
+      toShow.forEach((opt) => {
+        opt.classList.add('is-appearing');
+        opt.addEventListener('animationend', function onEnd(e) {
+          if (e.animationName !== 'tag-option-in') return;
+          opt.classList.remove('is-appearing');
+          opt.removeEventListener('animationend', onEnd);
+        });
+      });
+    };
+
+    if (toHide.length) {
+      toHide.forEach((opt) => opt.classList.add('is-removing'));
+      setTimeout(applyVisibility, 180);
+    } else {
+      applyVisibility();
+    }
+  }
+
+  // articles-empty 出入场动画
+  function showEmptyAnimated() {
+    if (!emptyEl) return;
+    const token = ++emptyAnimToken;
+    if (emptyEl.hidden) {
+      emptyEl.hidden = false;
+      emptyEl.classList.remove('is-empty-fade-out', 'is-empty-fade-back');
+      emptyEl.classList.add('is-empty-fade-in');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (token !== emptyAnimToken) return;
+          emptyEl.classList.remove('is-empty-fade-in');
+          emptyEl.classList.add('is-empty-fade-back');
+        });
+      });
+    } else if (emptyEl.classList.contains('is-empty-fade-out')) {
+      // 正在淡出时反向拉回
+      emptyEl.classList.remove('is-empty-fade-out');
+      emptyEl.classList.add('is-empty-fade-back');
+    }
+  }
+
+  function hideEmptyAnimated() {
+    if (!emptyEl || emptyEl.hidden) return;
+    const token = ++emptyAnimToken;
+    emptyEl.classList.remove('is-empty-fade-in', 'is-empty-fade-back');
+    emptyEl.classList.add('is-empty-fade-out');
+    setTimeout(() => {
+      if (token !== emptyAnimToken) return;
+      emptyEl.hidden = true;
+      emptyEl.classList.remove('is-empty-fade-out');
+    }, 190);
+  }
+
+  // 文章卡片筛选
+  function applyCardFilter() {
+    cards.forEach((card) => {
+      const cardTags = (card.dataset.tags || '').split(/\s+/).filter(Boolean);
+      const okCategory = state.category === '全部' || card.dataset.category === state.category;
+      const okTags = Array.from(state.tags).every((tag) => cardTags.includes(tag));
+      card.hidden = !(okCategory && okTags);
+    });
+
+    const hasVisible = cards.some((card) => !card.hidden);
+    if (!initialized || reduceMotion()) {
+      if (emptyEl) emptyEl.hidden = hasVisible;       // 首帧 / 降级：直接显隐
+    } else if (hasVisible) {
+      hideEmptyAnimated();                             // 有卡片 → empty 渐隐
+    } else {
+      showEmptyAnimated();                             // 无卡片 → empty 渐显
+    }
+  }
+
+  /** 文章列表渐隐 → 应用筛选 → 渐显（带错峰） */
+  function filterCardsAnimated(callback) {
+    if (reduceMotion()) { callback(); return; }
+
+    const token = ++cardFadeToken;
+    clearTimeout(cardFadeTimer);
+
+    // 应用筛选后让新出现的卡片播入场动画（错峰）
+    const reveal = () => {
+      if (token !== cardFadeToken) return;
+
+      callback();
+
+      cards.forEach((c) => {
+        c.classList.remove('is-leaving', 'is-entering', 'is-fade-out', 'is-fade-back');
+      });
+      const nowVisible = cards.filter((c) => !c.hidden);
+      let i = 0;
+      nowVisible.forEach((c) => {
+        c.classList.add('is-fade-in');
+        c.style.setProperty('--i', String(Math.min(i++, 8)));
+      });
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (token !== cardFadeToken) return;
+          nowVisible.forEach((c) => {
+            c.classList.remove('is-fade-in');
+            c.classList.add('is-fade-back');
+          });
+        });
+      });
+    };
+
+    const visible = cards.filter((c) => !c.hidden);
+
+    // 当前没有可见卡片（空状态）时没有内容可渐隐，
+    // 仍要走 reveal，让清除标签后出现的卡片播入场动画。
+    if (!visible.length) {
+      reveal();
+      return;
+    }
+
+    cards.forEach((c) => {
+      c.classList.remove('is-leaving', 'is-entering', 'is-fade-in', 'is-fade-back');
+    });
+    visible.forEach((c) => c.classList.add('is-fade-out'));
+
+    cardFadeTimer = setTimeout(reveal, 190);
+  }
+
+  // 统一更新
+  function update(sync, animate) {
+    tabs.forEach((tab) => {
+      tab.setAttribute('aria-pressed', String(tab.dataset.category === state.category));
+    });
+
+    renderChips(animate);
+    renderOptions(animate);
+
+    if (animate) {
+      filterCardsAnimated(() => applyCardFilter());
+    } else {
+      applyCardFilter();
+    }
+
+    if (sync) syncUrl();
+  }
+
+  // 分类切换（滑动动画）
+  function clearSwitchClasses() {
+    cards.forEach((card) => card.classList.remove(
+      'is-leaving', 'is-entering', 'is-fade-out', 'is-fade-in', 'is-fade-back'
+    ));
+  }
+
+  function animateIn(direction) {
+    const visible = cards.filter((card) => !card.hidden);
+    if (!visible.length) return;
+    content.style.setProperty('--switch-dir', String(direction));
+    visible.forEach((card) => card.classList.add('is-entering'));
+    void content.offsetWidth;
+    requestAnimationFrame(() => {
+      visible.forEach((card) => card.classList.remove('is-entering'));
+    });
+  }
+
+  function applyCategory(category) {
+    if (category === state.category) return;
+
+    const prevIndex = tabs.findIndex((tab) => tab.dataset.category === state.category);
+    const nextIndex = tabs.findIndex((tab) => tab.dataset.category === category);
+    const direction = nextIndex >= prevIndex ? 1 : -1;
+
+    if (reduceMotion()) {
+      state.category = category;
+      update(true, false);
+      return;
+    }
+
+    clearTimeout(switchTimer);
+    clearTimeout(cardFadeTimer);
+    cardFadeToken++;
+    clearSwitchClasses();
+    content.style.setProperty('--switch-dir', String(direction));
+    cards
+      .filter((card) => !card.hidden)
+      .forEach((card) => card.classList.add('is-leaving'));
+
+    switchTimer = setTimeout(() => {
+      state.category = category;
+      update(true, false);
+      clearSwitchClasses();
+      animateIn(direction);
+    }, 160);
+  }
+
+  // 面板开关
+  function openPanel() {
+    clearTimeout(closeTimer);
+    panel.hidden = false;
+    void panel.offsetWidth;
+    panel.classList.add('is-open');
+    field.setAttribute('aria-expanded', 'true');
+  }
+
+  function closePanel() {
+    if (panel.hidden) return;
+    panel.classList.remove('is-open');
+    field.setAttribute('aria-expanded', 'false');
+    closeTimer = setTimeout(() => {
+      panel.hidden = true;
+    }, 200);
+  }
+
+  function togglePanel() {
+    if (panel.classList.contains('is-open')) closePanel();
+    else openPanel();
+  }
+
+  // 事件绑定
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      applyCategory(tab.dataset.category);
+    });
+  });
+
+  options.forEach((opt) => {
+    opt.addEventListener('click', () => {
+      if (state.tags.size >= MAX_TAGS) return;
+      if (!state.tags.has(opt.dataset.tag)) {
+        state.tags.add(opt.dataset.tag);
+        update(true, true);
+      }
+    });
+  });
+
+  chipsWrap.addEventListener('click', (event) => {
+    const chip = event.target.closest('.tag-chip');
+    if (!chip) return;
+    event.stopPropagation();
+    const removeBtn = event.target.closest('.tag-chip-remove');
+    if (!removeBtn) return;
+    state.tags.delete(removeBtn.dataset.tag);
+    update(true, true);
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (!state.tags.size) return;
+      state.tags.clear();
+      update(true, true);
+    });
+  }
+
+  field.addEventListener('click', (event) => {
+    if (event.target.closest('.tag-chip')) return;
+    togglePanel();
+  });
+
+  field.addEventListener('keydown', (event) => {
+    if (event.target !== field) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      togglePanel();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!root.isConnected || panel.hidden || root.contains(event.target)) return;
+    closePanel();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) closePanel();
+  });
+
+  // 初始化
+  update(false);
+  initialized = true;          // 后续更新才播 empty 动画
+  if (urlTagsClamped) syncUrl();
+}
+
+
+
 
 /* =========================
    代码框组件
@@ -1490,245 +2105,6 @@ function initCodeBoxes() {
     });
     pendingHighlight.length = 0;
   });
-}
-
-/* =========================
-   文章分类 / 标签筛选（PAGEarticle）
-   - 分类：单选选项卡；标签：多选下拉
-   - 状态写回 URL：?cat=折腾&tag=kitty&tag=fish
-   - 文章页的 #标签 带 ?tag= 直接跳过来
-========================= */
-function initArticleFilters() {
-  const root = document.querySelector('.article-filters');
-  if (!root || root.dataset.bound === 'true') return;
-  root.dataset.bound = 'true';
-
-  const content = root.closest('.content');
-  if (!content) return;
-
-  const cards = Array.from(content.querySelectorAll(':scope > a[data-category]'));
-  const tabs = Array.from(root.querySelectorAll('.category-tab'));
-  const field = root.querySelector('.tag-filter-field');
-  const panel = root.querySelector('.tag-filter-panel');
-  const chipsWrap = root.querySelector('.tag-filter-chips');
-  const placeholder = root.querySelector('.tag-filter-placeholder');
-  const options = Array.from(root.querySelectorAll('.tag-option'));
-  const clearBtn = root.querySelector('.tag-filter-clear');
-  const hint = root.querySelector('.tag-filter-hint');
-  const emptyEl = content.querySelector('.articles-empty');
-  if (!cards.length || !tabs.length || !field || !panel || !chipsWrap) return;
-
-  const MAX_TAGS = 3;
-  const validTags = new Set(options.map((opt) => opt.dataset.tag));
-  const state = { category: '全部', tags: new Set() };
-  let closeTimer = 0;
-  let switchTimer = 0;
-
-  // 从 URL 读取初始状态（文章页的 #标签 链接会带 ?tag=）
-  const params = new URLSearchParams(location.search);
-  const urlCat = params.get('cat');
-  if (urlCat && tabs.some((tab) => tab.dataset.category === urlCat)) {
-    state.category = urlCat;
-  }
-  const urlTags = params.getAll('tag').filter((tag) => validTags.has(tag));
-  urlTags.slice(0, MAX_TAGS).forEach((tag) => state.tags.add(tag));
-  const urlTagsClamped = urlTags.length > MAX_TAGS;
-
-  function syncUrl() {
-    const query = new URLSearchParams();
-    if (state.category !== '全部') query.set('cat', state.category);
-    state.tags.forEach((tag) => query.append('tag', tag));
-    const qs = query.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
-  }
-
-  function renderChips() {
-    chipsWrap.innerHTML = '';
-    state.tags.forEach((tag) => {
-      const chip = document.createElement('span');
-      chip.className = 'tag-chip';
-
-      const label = document.createElement('span');
-      label.className = 'tag-chip-label';
-      label.textContent = '# ' + tag;
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'tag-chip-remove';
-      remove.dataset.tag = tag;
-      remove.setAttribute('aria-label', '移除标签 ' + tag);
-      remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-
-      chip.appendChild(label);
-      chip.appendChild(remove);
-      chipsWrap.appendChild(chip);
-    });
-
-    if (placeholder) placeholder.hidden = state.tags.size > 0;
-  }
-
-  function renderOptions() {
-    const full = state.tags.size >= MAX_TAGS;
-    options.forEach((opt) => {
-      const selected = state.tags.has(opt.dataset.tag);
-      opt.hidden = selected;
-      opt.disabled = !selected && full;
-    });
-    if (hint) hint.hidden = !full;
-  }
-
-  function update(sync) {
-    cards.forEach((card) => {
-      const cardTags = (card.dataset.tags || '').split(/\s+/).filter(Boolean);
-      const okCategory = state.category === '全部' || card.dataset.category === state.category;
-      const okTags = Array.from(state.tags).every((tag) => cardTags.includes(tag));
-      card.hidden = !(okCategory && okTags);
-    });
-
-    tabs.forEach((tab) => {
-      tab.setAttribute('aria-pressed', String(tab.dataset.category === state.category));
-    });
-
-    renderChips();
-    renderOptions();
-
-    if (emptyEl) {
-      emptyEl.hidden = cards.some((card) => !card.hidden);
-    }
-
-    if (sync) syncUrl();
-  }
-
-  function openPanel() {
-    clearTimeout(closeTimer);
-    panel.hidden = false;
-    // 先让它以初始态显示，再加 class，过渡才会生效
-    void panel.offsetWidth;
-    panel.classList.add('is-open');
-    field.setAttribute('aria-expanded', 'true');
-  }
-
-  function closePanel() {
-    if (panel.hidden) return;
-    panel.classList.remove('is-open');
-    field.setAttribute('aria-expanded', 'false');
-    closeTimer = setTimeout(() => {
-      panel.hidden = true;
-    }, 200);
-  }
-
-  function togglePanel() {
-    if (panel.classList.contains('is-open')) closePanel();
-    else openPanel();
-  }
-
-  const reduceMotion = () => (
-    document.documentElement.classList.contains('animations-off') ||
-    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  );
-
-  function clearSwitchClasses() {
-    cards.forEach((card) => card.classList.remove('is-leaving', 'is-entering'));
-  }
-
-  function animateIn(direction) {
-    const visible = cards.filter((card) => !card.hidden);
-    if (!visible.length) return;
-    content.style.setProperty('--switch-dir', String(direction));
-    visible.forEach((card) => card.classList.add('is-entering'));
-    // 先让初始位移/透明度生效，再移除 class 触发过渡
-    void content.offsetWidth;
-    requestAnimationFrame(() => {
-      visible.forEach((card) => card.classList.remove('is-entering'));
-    });
-  }
-
-  function applyCategory(category) {
-    if (category === state.category) return;
-
-    const prevIndex = tabs.findIndex((tab) => tab.dataset.category === state.category);
-    const nextIndex = tabs.findIndex((tab) => tab.dataset.category === category);
-    const direction = nextIndex >= prevIndex ? 1 : -1;
-
-    if (reduceMotion()) {
-      state.category = category;
-      update(true);
-      return;
-    }
-
-    clearTimeout(switchTimer);
-    clearSwitchClasses();
-    content.style.setProperty('--switch-dir', String(direction));
-    cards
-      .filter((card) => !card.hidden)
-      .forEach((card) => card.classList.add('is-leaving'));
-
-    switchTimer = setTimeout(() => {
-      state.category = category;
-      update(true);
-      clearSwitchClasses();
-      animateIn(direction);
-    }, 160);
-  }
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      applyCategory(tab.dataset.category);
-    });
-  });
-
-  options.forEach((opt) => {
-    opt.addEventListener('click', () => {
-      if (state.tags.size >= MAX_TAGS) return;
-      if (!state.tags.has(opt.dataset.tag)) {
-        state.tags.add(opt.dataset.tag);
-        update(true);
-      }
-    });
-  });
-
-  chipsWrap.addEventListener('click', (event) => {
-    const chip = event.target.closest('.tag-chip');
-    if (!chip) return;
-    // 点 chip 本体不让它冒泡去开关面板
-    event.stopPropagation();
-    const removeBtn = event.target.closest('.tag-chip-remove');
-    if (!removeBtn) return;
-    state.tags.delete(removeBtn.dataset.tag);
-    update(true);
-  });
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      state.tags.clear();
-      update(true);
-    });
-  }
-
-  field.addEventListener('click', (event) => {
-    if (event.target.closest('.tag-chip')) return;
-    togglePanel();
-  });
-
-  field.addEventListener('keydown', (event) => {
-    if (event.target !== field) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      togglePanel();
-    }
-  });
-
-  document.addEventListener('click', (event) => {
-    if (!root.isConnected || panel.hidden || root.contains(event.target)) return;
-    closePanel();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) closePanel();
-  });
-
-  update(false);
-  if (urlTagsClamped) syncUrl();
 }
 
 /* 按需加载脚本：同源、只加载一次、带超时 */
@@ -1814,6 +2190,9 @@ function fallbackCopyText(text, copyBtn) {
   document.body.removeChild(textArea);
 }
 
+
+
+
 /* =========================
    Giscus
 ========================= */
@@ -1865,10 +2244,24 @@ function updateGiscusTheme() {
   }, 'https://giscus.app');
 }
 
+/**
+ * giscus 讨论串标识。
+ * 文章 / 视频迁入 /articles、/videos 后页面路径变了，
+ * 但旧评论是按迁移前的 pathname 建的；这里还原旧规则：
+ * 去掉 /articles 或 /videos 前缀，再去掉开头的 / 和扩展名，
+ * 根路径固定为 index。这样旧讨论串不会丢。
+ */
+function giscusTerm(pathname) {
+  const p = pathname || location.pathname;
+  const legacyPath = p.replace(/^\/(?:articles|videos)(?=\/)/, '');
+  if (legacyPath.length < 2) return 'index';
+  return legacyPath.replace(/^\//, '').replace(/\.\w+$/, '');
+}
+
 function updateGiscusContext(newPath) {
   const iframe = document.querySelector('iframe.giscus-frame');
   if (!iframe) return;
-  const term = newPath || location.pathname;
+  const term = giscusTerm(newPath || location.pathname);
   iframe.contentWindow.postMessage({
     giscus: {
       setConfig: {
@@ -1879,7 +2272,7 @@ function updateGiscusContext(newPath) {
   }, 'https://giscus.app');
 }
 
-function initGiscus() {
+function initGiscus(targetPath) {
   const container = document.querySelector('.giscus');
   if (!container) return;
 
@@ -1892,12 +2285,13 @@ function initGiscus() {
   if (window.__giscusTimeoutTimer) { clearTimeout(window.__giscusTimeoutTimer); }
 
   const script = document.createElement('script');
-  script.src = './js/giscus-client.js';
+  script.src = '/js/giscus-client.js';
   script.setAttribute('data-repo', CONFIG.GISCUS_REPO);
   script.setAttribute('data-repo-id', CONFIG.GISCUS_REPO_ID);
   script.setAttribute('data-category', CONFIG.GISCUS_CATEGORY);
   script.setAttribute('data-category-id', CONFIG.GISCUS_CATEGORY_ID);
-  script.setAttribute('data-mapping', 'pathname');
+  script.setAttribute('data-mapping', 'specific');
+  script.setAttribute('data-term', giscusTerm(targetPath));
   script.setAttribute('data-strict', '0');
   script.setAttribute('data-reactions-enabled', '1');
   script.setAttribute('data-emit-metadata', '0');
@@ -2005,6 +2399,9 @@ function initGiscus() {
   }, 10000);
 }
 
+
+
+
 /* =========================
    涟漪效果
 ========================= */
@@ -2029,11 +2426,18 @@ function addRippleEffect() {
     .spa-link-home,
     .project,
     .article-nav a,
+    .article-tag,
     .category-tab,
     .tag-filter-field,
     .tag-option,
     .tag-chip-remove,
-    .tag-filter-clear
+    .tag-filter-clear,
+    #xf-MusicPlayer .xf-switchPlayer,
+    #xf-MusicPlayer .xf-previousSong,
+    #xf-MusicPlayer .xf-playbackControl,
+    #xf-MusicPlayer .xf-nextSong,
+    #xf-MusicPlayer .xf-playlistBtn,
+    #xf-MusicPlayer .xf-songsItem
   `;
 
   // 为所有匹配元素补定位；不在这里写 overflow，
@@ -2097,8 +2501,10 @@ function addRippleEffect() {
     });
     target.querySelectorAll('.ripple').forEach((el) => el.remove());
 
-    // 仅在波纹存续期间裁剪，避免常驻 overflow:hidden 吃掉命中区
-    const clip = window.getComputedStyle(target).overflow !== 'hidden';
+    // 仅在波纹存续期间裁剪，避免常驻 overflow:hidden 吃掉命中区；
+    // 元素若已用 clip-path 定了形状（如播放器圆形按钮），就不要再叠加矩形边框裁剪
+    const targetStyle = window.getComputedStyle(target);
+    const clip = targetStyle.overflow !== 'hidden' && targetStyle.clipPath === 'none';
     if (clip) target.style.overflow = 'hidden';
 
     const rect = target.getBoundingClientRect();
@@ -2145,6 +2551,9 @@ function addRippleEffect() {
 
   window.addEventListener('blur', releaseAll);
 }
+
+
+
 
 /* =========================
    一言 API
@@ -2237,6 +2646,9 @@ async function initHitokoto(delay = false) {
     }
   }
 }
+
+
+
 
 /* =========================
    设置弹窗
@@ -2393,7 +2805,8 @@ function createSettingsDialog() {
   closeBtn.addEventListener('click', closeDialog);
 
   saveBtn.addEventListener('click', () => {
-    ThemeManager.setTheme(themeSelect.value);
+    // 深浅色切换：ripple 从 themeSelect 扩散
+    ThemeManager.setTheme(themeSelect.value, themeSelect);
     localStorage.setItem('low-performance-mode', animationToggle.checked);
     // 锁定状态下下拉框显示的是被强制写入的 off，不能把它当成用户选择存起来，
     // 否则关闭低性能模式后就再也恢复不了原来的桌宠了
@@ -2426,7 +2839,7 @@ function createSettingsDialog() {
   document.getElementById('clearCacheBtn').addEventListener('click', () => {
     if (confirm('确定清除所有缓存数据吗？？')) {
       localStorage.clear();
-      ThemeManager.setTheme('auto');
+      ThemeManager.setTheme('auto', themeSelect);
       themeSelect.value = 'auto';
       animationToggle.checked = false;
       applyPerformanceMode(false);
@@ -2440,15 +2853,17 @@ function createSettingsDialog() {
     }
   });
 
+  // 深浅色切换：ripple 从 themeSelect 扩散
   themeSelect.addEventListener('change', () => {
-    ThemeManager.setTheme(themeSelect.value);
+    ThemeManager.setTheme(themeSelect.value, themeSelect);
   });
 
+  // 颜色切换：ripple 从被点的 .theme-color-btn 扩散
   document.querySelectorAll('.theme-color-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const color = btn.dataset.color;
-      ColorThemeManager.setColor(color);
+      ColorThemeManager.setColor(color, btn);
     });
   });
 
@@ -2457,9 +2872,7 @@ function createSettingsDialog() {
   addRippleEffect();
 }
 
-/* =========================
-   低性能模式
-========================= */
+//低性能模式
 function applyPerformanceMode(enabled) {
   // 去除动画与模糊
   document.documentElement.classList.toggle('animations-off', enabled);
@@ -2473,25 +2886,21 @@ function applyPerformanceMode(enabled) {
   }
   if (enabled) {
     // 清理页面上残留的水波纹元素
-    document.querySelectorAll('.ripple, .xf-ripple').forEach(el => el.remove());
+    document.querySelectorAll('.ripple').forEach(el => el.remove());
   }
   // 低性能模式强制关闭桌宠，并锁住设置里的下拉框
   syncMascotLock();
 }
 
-/* =========================
-   隐藏歌词
-========================= */
+// 隐藏歌词
 function applyLyricVisibility(hidden) {
   document.documentElement.classList.toggle('hide-lyric', hidden);
 }
 
-/* =========================
-   筑紫A丸字体
-========================= */
-// 默认不加载该字体。CSS 里 --app-font 默认是系统字体栈，
-// 没有任何元素引用 'MyFont'，浏览器就不会去下载 font.woff2（约 1 MB）。
-// 开启后给 <html> 加 custom-font，CSS 才把它排进字体栈并触发下载。
+
+
+
+// 筑紫A丸字体
 function applyCustomFont(enabled) {
   document.documentElement.classList.toggle('custom-font', enabled);
 }
@@ -2564,10 +2973,18 @@ function bindSettingsTrigger() {
   }
 }
 
+
+
+
 /* =========================
    Viewer.js 图片查看器初始化
 ========================= */
 function initImageViewer() {
+  // 只有带正文配图的页面才引入 viewer.js；没引入时直接跳过。
+  // 否则 new Viewer 会抛错，SPA 切页会在换完 DOM 后中断，
+  // 导致地址栏和筛选状态停在上一页。
+  if (typeof Viewer === 'undefined') return;
+
   const containers = document.querySelectorAll('.article-card');
   containers.forEach(container => {
     if (container.dataset.viewer === 'true') return;
@@ -2603,6 +3020,9 @@ function initImageViewer() {
     (window.__viewerInstances = window.__viewerInstances || []).push(viewer);
   });
 }
+
+
+
 
 /* =========================
    日历组件（事件委托）
@@ -2675,6 +3095,9 @@ const Calendar = {
   }
 };
 
+
+
+
 /* =========================
    桌宠模块（延迟加载）
 ========================= */
@@ -2684,7 +3107,7 @@ const Calendar = {
 // 弱网下每段都是一次独立往返，能把首屏拖到十几秒。
 // 改为页面 load 之后再空闲加载，完全不占关键路径。
 function loadMascotModule() {
-  import(new URL('js/mascot.js', document.baseURI).href).catch(() => {});
+  import(new URL('/js/mascot.js', location.origin).href).catch(() => {});
 }
 
 function scheduleMascotModule() {
@@ -2707,6 +3130,9 @@ function scheduleMascotModule() {
     run();
   }
 }
+
+
+
 
 /* =========================
    横向滚动区：垂直滚轮驱动
@@ -2884,6 +3310,9 @@ function bindHorizontalWheel() {
   document.addEventListener('wheel', onHorizontalWheel, { passive: false });
 }
 
+
+
+
 /* =========================
    初始化执行
 ========================= */
@@ -2941,14 +3370,31 @@ function initAll() {
 // 桌宠模块体积大，放到页面 load 之后空闲时再加载
 scheduleMascotModule();
 
+// 记录当前地址（含筛选参数），供 popstate 判断是否需要 SPA 重载
+window.__lastLoadedPath = window.__lastLoadedPath || (location.pathname + location.search);
+
 window.addEventListener('popstate', () => {
-  const targetPath = location.pathname;
-  if (pageKey(targetPath) !== pageKey(window.__lastLoadedPath || '')) {
-    loadPage(targetPath, false);
+  const target = location.pathname + location.search;
+  if (target !== window.__lastLoadedPath) {
+    loadPage(target, false);
   }
 });
 
+// 旧地址兜底：GitHub Pages 不支持 _redirects，
+// 旧的 /article10、/video1 会落到 404.html，这里直接换到新目录。
+// （Cloudflare Pages 由根目录 _redirects 处理，脚本不会跑到这一步）
+(function redirectLegacyPath() {
+  const path = location.pathname.replace(/\.html$/i, '');
+  const m = path.match(/^\/(article[^/]*|video[^/]*)$/);
+  if (!m) return;
+  const folder = m[1].startsWith('video') ? 'videos' : 'articles';
+  location.replace(`/${folder}/${m[1]}${location.search}${location.hash}`);
+})();
+
 initAll();
+
+
+
 
 /* =========================
   锚点平滑滚动

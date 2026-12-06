@@ -8,6 +8,9 @@
  */
 /* =========================
    全局变量（浅色默认）
+   这里的默认值与 ColorThemeManager 的默认主题 blue 保持一致。
+   JS 应用主题前（尤其是全屏加载画面）会先用到这些值，
+   若默认成粉色，首次进入会闪一下粉色再变蓝。
 ========================= */
 :root {
   /* 字阶：把散落的 20 多种字号收敛成 9 档（四舍五入到最接近的档位）。
@@ -36,10 +39,10 @@
   --z-preloader: 900;
 
   /* 基础颜色 */
-  --color-bg: #FFFBFF;
+  --color-bg: #FBFCFE;
   --color-text: #3d3d3d;
   --color-white: #ffffff;
-  --accent: #ff95bc;
+  --accent: #006689;
   /* 错误色：状态色不随强调色主题变，只随明暗变 */
   --error: #B3261E;
   --on-error: #FFFFFF;
@@ -47,22 +50,22 @@
   --surface-variant: #E6E6EA;
   --outline: #79747E;
   --outline-variant: rgba(0, 0, 0, 0.10);
-  --accent-soft: rgba(255, 216, 231, 0.7);
-  /* 强调色的两种衍生用法（WCAG 对比度配对）
-     --accent-text：强调色作为文字/图标时的色值，浅色底上 6.17:1
-     --on-accent ：实心强调色块上的文字色，7.79:1
+  --accent-soft: #C3E8FF;
+  /* 强调色的两种衍生用法（WCAG 对比度配对，这里按默认蓝色主题取值）
+     --accent-text：强调色作为文字/图标时的色值，浅色底上约 6.3:1
+     --on-accent ：实心强调色块上的文字色，约 6.4:1
      颜色主题切换时由 ColorThemeManager 覆盖 */
-  --accent-text: #B3245C;
-  --on-accent: #4A0026;
-  --color-svg: #352f31;
-  --sidebar-bg: rgba(240, 240, 240);
-  --sidebar-a: rgba(106, 106, 106, 0.2);
+  --accent-text: #006689;
+  --on-accent: #ffffff;
+  --color-svg: #2f4554;
+  --sidebar-bg: #EFF5F8;
+  --sidebar-a: rgba(106, 106, 106, 0.14);
   --shadow: rgba(0, 0, 0, 0.2);
-  --sidebar-bg-mobile: rgba(250, 242, 248, 0.8);
+  --sidebar-bg-mobile: rgba(231, 240, 245, 0.8);
   --sidebar-shadow-mobile: 0 -2px 8px rgba(0, 0, 0, 0.1);
 
   /* 卡片背景 */
-  --card-bg: #FAF2F8;
+  --card-bg: #EFF5F8;
 
   /* 表面阶梯：层级靠色调表达（MD3 的 surface-container 概念），
      静态卡片不再靠阴影堆叠。--surface-container 复用导航底色，
@@ -70,8 +73,8 @@
   --surface: var(--color-bg);
   --surface-container-low: var(--card-bg);
   --surface-container: var(--sidebar-bg);
-  --surface-container-high: #F2E6EF;
-  --surface-container-highest: #EADCE7;
+  --surface-container-high: #E7EFF6;
+  --surface-container-highest: #DCE8F2;
 
   /* 中性角色：文字次要色、分隔线、描边（此前散落成 #666 / #79747E 等字面量） */
   --on-surface-variant: #55555F;
@@ -85,16 +88,16 @@
   --elevation-3: 0 6px 20px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.10);
 
   /* 标签 / 列表项 */
-  --profile-list-bg: rgba(255, 216, 231, 0.3);
-  --time-badge-bg: rgba(255, 216, 231, 0.8);
+  --profile-list-bg: #D1E5F4;
+  --time-badge-bg: rgba(195, 232, 255, 0.6);
   --time-badge-color: var(--color-text);
   --li-a-bg: var(--accent-soft);
-  --li-a-hover-bg: rgba(253, 176, 210, 0.626);
+  --li-a-hover-bg: rgba(127, 180, 224, 1);
 
   /* 导航栏 */
   --navbar-bg: transparent;
   --navbar-backdrop: blur(10px);
-  --nav-time-bg: var(--accent-soft);
+  --nav-time-bg: rgba(195, 232, 255, 0.6);
   --nav-time-color: var(--color-text);
   --navbar-mask: linear-gradient(to bottom, rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0));
 
@@ -221,7 +224,7 @@ p {
 }
 
 /* 图片占位背景 */
-img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-card img):not(.player img):not(.header-ripple) {
+img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-card img):not(.player img) {
   background-color: var(--img-placeholder-bg);
 }
 
@@ -251,10 +254,11 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
 /* =========================
    深色模式（系统偏好）
    只在没有手动设置 data-theme="light" 或 data-theme="dark" 时生效
+   默认值与 ColorThemeManager 的 blue.dark 保持一致
 ========================= */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --color-bg: #1F1A1C;
+    --color-bg: #191C1E;
     --color-text: #f5f5f5;
     --error: #F2B8B5;
     --on-error: #601410;
@@ -262,29 +266,29 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
     --surface-variant: #4A454C;
     --outline: #938F99;
     --outline-variant: rgba(255, 255, 255, 0.14);
-    --sidebar-bg: rgba(30, 30, 30);
+    --sidebar-bg: rgba(20, 28, 36);
     --shadow: rgba(0, 0, 0, 0.5);
-    --accent-soft: rgba(255, 179, 207, 0.25);
-    --accent: #ffb3cf;
-    --accent-text: #ffb3cf;
-    --on-accent: #3A0018;
-    --color-svg: #fed9e6;
-    --sidebar-bg-mobile: rgba(49, 38, 42, 0.8);
+    --accent-soft: rgba(145, 192, 240, 0.25);
+    --accent: #91c0f0;
+    --accent-text: #91c0f0;
+    --on-accent: #0b2334;
+    --color-svg: #c8ddf0;
+    --sidebar-bg-mobile: rgba(25, 35, 45, 0.85);
     --sidebar-shadow-mobile: 0 -2px 8px rgba(0, 0, 0, 0.5);
-    --sidebar-a: rgba(106, 106, 106, 0.25);
+    --sidebar-a: rgba(106, 106, 106, 0.18);
 
-    --card-bg: #2A2125;
-    --surface-container-high: #33272F;
-    --surface-container-highest: #3D3038;
+    --card-bg: #1E2529;
+    --surface-container-high: #242E36;
+    --surface-container-highest: #2B3742;
 
-    --profile-list-bg: rgba(90, 63, 72, 0.5);
-    --time-badge-bg: rgba(255, 179, 207, 0.2);
+    --profile-list-bg: rgba(30, 60, 90, 0.5);
+    --time-badge-bg: rgba(145, 192, 240, 0.2);
     --time-badge-color: var(--color-text);
-    --li-a-hover-bg: rgba(255, 179, 207, 0.35);
+    --li-a-hover-bg: rgba(145, 192, 240, 0.35);
     --li-a-bg: var(--accent-soft);
 
     --navbar-bg: rgba(0, 0, 0, 0.2);
-    --nav-time-bg: rgba(255, 179, 207, 0.2);
+    --nav-time-bg: rgba(145, 192, 240, 0.2);
     --nav-time-color: var(--color-text);
     --navbar-mask: linear-gradient(to bottom, rgb(0, 0, 0) 85%, rgba(0, 0, 0, 0));
 
@@ -304,7 +308,7 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
    手动强制深色模式
 ========================= */
 [data-theme="dark"] {
-  --color-bg: #1F1A1C;
+  --color-bg: #191C1E;
   --color-text: #f5f5f5;
   --error: #F2B8B5;
   --on-error: #601410;
@@ -312,29 +316,29 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
   --surface-variant: #4A454C;
   --outline: #938F99;
   --outline-variant: rgba(255, 255, 255, 0.14);
-  --sidebar-bg: rgba(30, 30, 30);
+  --sidebar-bg: rgba(20, 28, 36);
   --shadow: rgba(0, 0, 0, 0.5);
-  --accent-soft: rgba(255, 179, 207, 0.25);
-  --accent: #ffb3cf;
-  --accent-text: #ffb3cf;
-  --on-accent: #3A0018;
-  --color-svg: #fed9e6;
-  --sidebar-bg-mobile: rgba(49, 38, 42, 0.8);
+  --accent-soft: rgba(145, 192, 240, 0.25);
+  --accent: #91c0f0;
+  --accent-text: #91c0f0;
+  --on-accent: #0b2334;
+  --color-svg: #c8ddf0;
+  --sidebar-bg-mobile: rgba(25, 35, 45, 0.85);
   --sidebar-shadow-mobile: 0 -2px 8px rgba(0, 0, 0, 0.5);
-  --sidebar-a: rgba(106, 106, 106, 0.25);
+  --sidebar-a: rgba(106, 106, 106, 0.18);
 
-  --card-bg: #2A2125;
-  --surface-container-high: #33272F;
-  --surface-container-highest: #3D3038;
+  --card-bg: #1E2529;
+  --surface-container-high: #242E36;
+  --surface-container-highest: #2B3742;
 
-  --profile-list-bg: rgba(90, 63, 72, 0.5);
-  --time-badge-bg: rgba(255, 179, 207, 0.2);
+  --profile-list-bg: rgba(30, 60, 90, 0.5);
+  --time-badge-bg: rgba(145, 192, 240, 0.2);
   --time-badge-color: var(--color-text);
-  --li-a-hover-bg: rgba(255, 179, 207, 0.35);
+  --li-a-hover-bg: rgba(145, 192, 240, 0.35);
   --li-a-bg: var(--accent-soft);
 
   --navbar-bg: rgba(0, 0, 0, 0.2);
-  --nav-time-bg: rgba(255, 179, 207, 0.2);
+  --nav-time-bg: rgba(145, 192, 240, 0.2);
   --nav-time-color: var(--color-text);
   --navbar-mask: linear-gradient(to bottom, rgb(0, 0, 0) 85%, rgba(0, 0, 0, 0));
 
@@ -353,40 +357,40 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
    手动强制浅色模式
 ========================= */
 [data-theme="light"] {
-  --color-bg: #FFFBFF;
+  --color-bg: #FBFCFE;
   --color-text: #3d3d3d;
   --color-white: #ffffff;
-  --accent: #ff95bc;
+  --accent: #006689;
   --error: #B3261E;
   --on-error: #FFFFFF;
   --on-surface-variant: #55555F;
   --surface-variant: #E6E6EA;
   --outline: #79747E;
   --outline-variant: rgba(0, 0, 0, 0.10);
-  --accent-soft: rgba(255, 216, 231, 0.7);
-  /* 强调色的两种衍生用法（WCAG 对比度配对）
-     --accent-text：强调色作为文字/图标时的色值，浅色底上 6.17:1
-     --on-accent ：实心强调色块上的文字色，7.79:1
+  --accent-soft: #C3E8FF;
+  /* 强调色的两种衍生用法（WCAG 对比度配对，这里按默认蓝色主题取值）
+     --accent-text：强调色作为文字/图标时的色值，浅色底上约 6.3:1
+     --on-accent ：实心强调色块上的文字色，约 6.4:1
      颜色主题切换时由 ColorThemeManager 覆盖 */
-  --accent-text: #B3245C;
-  --on-accent: #4A0026;
-  --color-svg: #352f31;
-  --sidebar-bg: rgba(240, 240, 240);
-  --sidebar-a: rgba(106, 106, 106, 0.2);
+  --accent-text: #006689;
+  --on-accent: #ffffff;
+  --color-svg: #2f4554;
+  --sidebar-bg: #EFF5F8;
+  --sidebar-a: rgba(106, 106, 106, 0.14);
   --shadow: rgba(0, 0, 0, 0.2);
-  --sidebar-bg-mobile: rgba(250, 242, 248, 0.8);
+  --sidebar-bg-mobile: rgba(231, 240, 245, 0.8);
   --sidebar-shadow-mobile: 0 -2px 8px rgba(0, 0, 0, 0.1);
 
-  --card-bg: #FAF2F8;
+  --card-bg: #EFF5F8;
 
-  --profile-list-bg: rgba(255, 216, 231, 0.3);
-  --time-badge-bg: rgba(255, 216, 231, 0.8);
+  --profile-list-bg: #D1E5F4;
+  --time-badge-bg: rgba(195, 232, 255, 0.6);
   --time-badge-color: var(--color-text);
   --li-a-bg: var(--accent-soft);
-  --li-a-hover-bg: rgba(253, 176, 210, 0.626);
+  --li-a-hover-bg: rgba(127, 180, 224, 1);
 
   --navbar-bg: transparent;
-  --nav-time-bg: var(--accent-soft);
+  --nav-time-bg: rgba(195, 232, 255, 0.6);
   --nav-time-color: var(--color-text);
   --navbar-mask: linear-gradient(to bottom, rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0));
 
@@ -677,7 +681,12 @@ button,
 .ripple {
   position: absolute;
   border-radius: 50%;
+  /* 水波纹与 hover 底色解耦：hover 用的是 --sidebar-a，
+     若 ripple 也用同一个值，按在已经 hover 的卡片上几乎看不出扩散。
+     支持 color-mix 时用强调色调和（跟着蓝/绿/粉主题走），
+     旧浏览器退回原来的 --sidebar-a。 */
   background: var(--sidebar-a);
+  background: color-mix(in srgb, var(--accent) 36%, transparent);
   pointer-events: none;
   transform: scale(0.25);
   opacity: 0.8;
@@ -686,6 +695,16 @@ button,
     /* 边缘柔化：60% 处开始羽化，到边缘完全透明 */
   -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
   mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+}
+
+/* 强调色填充的控件（实心按钮、选中的分类/标签）：
+   强调色底再叠强调色等于没有，这里改用 on-accent 调和的状态层 */
+.button.filled .ripple,
+.category-tab[aria-pressed="true"] .ripple,
+.tag-option[aria-pressed="true"] .ripple,
+.tag-option.is-selected .ripple {
+  background: rgba(255, 255, 255, 0.38);
+  background: color-mix(in srgb, var(--on-accent) 30%, transparent);
 }
 
 /* 按住时扩散到最大并保持，松开后由 JS 加 .is-releasing 渐隐 */
@@ -2241,33 +2260,7 @@ button,
   z-index: 10;
 }
 
-/* 头图切换：新图以圆形遮罩从中心扩散（ripple）出来，
-   盖住旧图后由 JS 把它写回 <img> 并移除本层。
-   终点取 72%：圆形遮罩只需铺满对角线的一半，
-   按百分比半径的参考系换算，这个值恒为 √2/2 ≈ 70.7%，
-   与头图宽高比无关，所以 72% 在任何视口都刚好铺满。 */
-.header-ripple {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 28px;
-  pointer-events: none;
-  /* 粉色头图是带透明通道的 PNG，扩散层必须自带页面底色：
-     否则透明处会透出下面的旧图，收尾时又突然变回页面底色。
-     同时它被排除在上面那条 img 占位灰底规则之外（见文件开头的 img:not(...)） */
-  background-color: var(--color-bg);
-  /* 必须高于 <picture>（被 .header-container>* 规则设成 z-index:2），
-     但要低于 .header-overlay 的 10，否则新图在扩散期间会比旧图更亮、露馅 */
-  z-index: 3;
-  clip-path: circle(0% at 50% 50%);
-  transition: clip-path 700ms cubic-bezier(0.2, 0, 0, 1);
-  will-change: clip-path;
-}
-
-/* 自动轮播用的淡入层：结构与 ripple 相同，只是改用透明度过渡，
-   每 8 秒随机换图时不会像 ripple 那样抢注意力 */
+/* 头图切换：自动轮播用的淡入层（.header-ripple 已由主题切换 ripple 取代） */
 .header-fade {
   position: absolute;
   inset: 0;
@@ -2283,7 +2276,7 @@ button,
   will-change: opacity;
 }
 
-.header-container>*:not(.header-overlay):not(.home-header):not(.hitokoto):not(.header-ripple):not(.header-fade) {
+.header-container>*:not(.header-overlay):not(.home-header):not(.hitokoto):not(.header-fade) {
   position: relative;
   z-index: 2;
 }
@@ -3223,10 +3216,21 @@ select.ui-select:disabled {
   }
 
   .tag-chip-remove:hover,
-  .tag-option:hover,
   .tag-filter-clear:hover,
   .home-section-more:hover {
     background: transparent !important;
+  }
+
+  /* chip 是填充态，触屏上不能还原成 transparent，否则点完像坏掉 */
+  .tag-option:hover {
+    background: var(--accent-soft) !important;
+    color: var(--color-text) !important;
+  }
+
+  .tag-option[aria-pressed="true"]:hover,
+  .tag-option.is-selected:hover {
+    background: var(--accent) !important;
+    color: var(--on-accent) !important;
   }
 
   /* 首页卡片：箭头 / 图标只在桌面端做位移 */
@@ -4008,6 +4012,7 @@ html.hide-lyric #xf-lyric {
 
 .tag-filter {
   position: relative;
+  z-index: 60;
   margin-left: auto;
 }
 
@@ -4018,7 +4023,8 @@ html.hide-lyric #xf-lyric {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  min-height: 40px;
+  height: 40px;
+  overflow: hidden;
   max-width: 420px;
   padding: 6px 12px;
   border-radius: 20px;
@@ -4107,20 +4113,22 @@ html.hide-lyric #xf-lyric {
   height: 12px;
 }
 
-/* 弹出面板：外层藏滚动条，滚动放在内部列表，保证圆角不被压住 */
+/* 弹出面板：不需要 overflow:hidden——滚动条已由 options 自身隐藏 */
 .tag-filter-panel {
   box-sizing: border-box;
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
   z-index: 60;
-  width: 260px;
-  padding: 8px;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 10px;
   border-radius: 16px;
   background: var(--card-bg);
   border: 1px solid var(--article-hr-color);
   box-shadow: var(--elevation-3);
-  overflow: hidden;
+  overflow: visible;              /* ← 原 overflow: hidden，去掉裁切 */
   opacity: 0;
   transform: translateY(-6px) scale(0.98);
   transform-origin: top right;
@@ -4134,11 +4142,18 @@ html.hide-lyric #xf-lyric {
   pointer-events: auto;
 }
 
+/* 标签以小 chip 形式排布：flex 自动换行，每行放几个由内容宽度决定 */
 .tag-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  padding: 2px;
+  border-radius: 12px;            /* 补圆角，保持视觉一致 */
 }
 
 .tag-filter-options::-webkit-scrollbar {
@@ -4147,50 +4162,11 @@ html.hide-lyric #xf-lyric {
   height: 0;
 }
 
-.tag-option {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.tag-option:hover {
-  background: var(--sidebar-a);
-}
-
-.tag-option[hidden] {
-  display: none;
-}
-
-.tag-option:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.tag-option:disabled:hover {
-  background: transparent;
-}
-
-.tag-filter-hint {
-  margin: 6px 2px 2px;
-  color: var(--color-text);
-  font-size: var(--text-2xs);
-  opacity: 0.55;
-}
-
+/* 清除按钮：提高层级，确保不被 options 滚动容器遮挡 */
 .tag-filter-clear {
   box-sizing: border-box;
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin-top: 6px;
   padding: 8px;
@@ -4207,6 +4183,87 @@ html.hide-lyric #xf-lyric {
 
 .tag-filter-clear:hover {
   background: var(--sidebar-a);
+}
+
+/* 筛选面板是浮层：打开时把整个内容层抬到 footer 之上。
+   footer 带 .fade-in 的 transform，会形成层叠上下文，
+   无结果时页脚上移盖住面板下半部，导致清除按钮只有上沿可点。 */
+body:has(.tag-filter-panel.is-open) .content {
+  position: relative;
+  z-index: 1;
+}
+
+/* 小 chip：宽度随文字长度自适应，视觉对齐 .tag-chip */
+.tag-option {
+  box-sizing: border-box;
+  flex: 0 0 auto;          /* 不拉伸：宽度由文字撑开 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;         /* 超长标签兜底，不出面板 */
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tag-option:hover {
+  background: var(--sidebar-a);
+}
+
+.tag-option[hidden] {
+  display: none;
+}
+
+.tag-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* chip 是填充态，禁用/触屏 hover 还原不能变 transparent */
+.tag-option:disabled:hover {
+  background: var(--accent-soft);
+}
+
+/* 选中态：实心强调色块 + on-accent 文字（与 .category-tab[aria-pressed="true"] 一致） */
+.tag-option[aria-pressed="true"],
+.tag-option.is-selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .tag-filter-panel {
+    left: 0;
+    right: auto;
+    width: 100%;          /* 与 .tag-filter-field 同宽（field 为 100%） */
+    min-width: 0;
+    max-width: none;
+  }
+
+  .tag-filter-options {
+    gap: 6px;
+    max-height: 240px;
+  }
+}
+
+.tag-filter-hint {
+  margin: 6px 2px 2px;
+  color: var(--color-text);
+  font-size: var(--text-2xs);
+  opacity: 0.55;
 }
 
 /* 分类切换：列表左右滑动 + 渐隐渐显 */
@@ -4259,6 +4316,182 @@ html.hide-lyric #xf-lyric {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* =========================
+   主题切换 ripple（View Transitions API）
+   浏览器自动截取新旧两帧：
+   - ::view-transition-old(root) = 切换前的完整界面（静止不动）
+   - ::view-transition-new(root) = 切换后的完整界面（圆形揭示）
+   圆外是旧主题界面，圆内是新主题界面。
+   --rx / --ry / --r 由 JS 在切换前写入 <html>。
+========================= */
+
+/* 新旧快照都禁掉默认动画，手动控制 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* 旧界面静止，不做任何动画 */
+::view-transition-old(root) {
+  /* 保持原样盖在下面 */
+}
+
+/* 新界面从起点圆形扩散揭示 */
+::view-transition-new(root) {
+  animation: theme-circle-reveal 1.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes theme-circle-reveal {
+  from {
+    clip-path: circle(0px at var(--rx, 50%) var(--ry, 50%));
+  }
+
+  to {
+    clip-path: circle(var(--r, 150vmax) at var(--rx, 50%) var(--ry, 50%));
+  }
+}
+
+/* 减少动态偏好：不播动画，直接切 */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* =========================
+   标签筛选动画（PAGEarticle）
+   1) 选项 chip：选中淡出 / 取消淡回；其余 chip 由 FLIP 补位移动画
+   2) field 内 chip：渐显上浮 / 渐隐下沉
+   3) 文章列表：渐隐 / 渐显（入场带轻微错峰）
+   html.animations-off 已由全局规则 !important 关掉 animation/transition，
+   这里再补 prefers-reduced-motion 兜底。
+========================= */
+
+/* —— 1. 选项 chip 出入场（位移留给 FLIP，这里只动 opacity） —— */
+.tag-option.is-appearing {
+  animation: tag-option-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tag-option.is-removing {
+  animation: tag-option-out 0.18s ease both;
+  pointer-events: none;
+}
+
+@keyframes tag-option-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tag-option-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* —— 2. field 内 chip：渐显上浮 / 渐隐下沉 —— */
+@keyframes tag-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tag-chip-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+.tag-chip.is-appearing {
+  animation: tag-chip-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tag-chip.is-disappearing {
+  animation: tag-chip-out 0.22s ease both;
+  pointer-events: none;
+}
+
+/* —— 3. 文章列表：渐隐 / 渐显（--i 由 JS 写入，做入场错峰） —— */
+.articles-page>a.is-fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.articles-page>a.is-fade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.articles-page>a.is-fade-back {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition-delay: calc(var(--i, 0) * 28ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tag-option.is-appearing,
+  .tag-option.is-removing,
+  .tag-chip.is-appearing,
+  .tag-chip.is-disappearing {
+    animation: none;
+  }
+
+  .articles-page>a.is-fade-out,
+  .articles-page>a.is-fade-back,
+  .articles-empty.is-empty-fade-in,
+  .articles-empty.is-empty-fade-back,
+  .articles-empty.is-empty-fade-out {
+    transition: none;
+  }
+}
+
+/* —— articles-empty 出入场：与文章卡片同套渐隐渐显 —— */
+.articles-empty.is-empty-fade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.articles-empty.is-empty-fade-back {
+  opacity: 0.7;
+  transform: translateY(0);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.articles-empty.is-empty-fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 /* PAGEarticle 卡片内部排版：
@@ -4338,6 +4571,138 @@ html.hide-lyric #xf-lyric {
   .card-cover {
     width: 100%;
   }
+}
+
+/* =========================
+   标签筛选动画（PAGEarticle）
+   1) 选项 chip：选中淡出 / 取消淡回；其余 chip 由 FLIP 补位移动画
+   2) field 内 chip：渐显上浮 / 渐隐下沉
+   3) 文章列表：渐隐 / 渐显（入场带轻微错峰）
+   html.animations-off 已由全局规则 !important 关掉 animation/transition，
+   这里再补 prefers-reduced-motion 兜底。
+========================= */
+
+/* —— 1. 选项 chip 出入场（位移留给 FLIP，这里只动 opacity） —— */
+.tag-option.is-appearing {
+  animation: tag-option-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tag-option.is-removing {
+  animation: tag-option-out 0.18s ease both;
+  pointer-events: none;
+}
+
+@keyframes tag-option-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tag-option-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* —— 2. field 内 chip：渐显上浮 / 渐隐下沉 —— */
+@keyframes tag-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tag-chip-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+.tag-chip.is-appearing {
+  animation: tag-chip-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tag-chip.is-disappearing {
+  animation: tag-chip-out 0.22s ease both;
+  pointer-events: none;
+}
+
+/* —— 3. 文章列表：渐隐 / 渐显（--i 由 JS 写入，做入场错峰） —— */
+.articles-page>a.is-fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.articles-page>a.is-fade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.articles-page>a.is-fade-back {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition-delay: calc(var(--i, 0) * 28ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tag-option.is-appearing,
+  .tag-option.is-removing,
+  .tag-chip.is-appearing,
+  .tag-chip.is-disappearing {
+    animation: none;
+  }
+
+  .articles-page>a.is-fade-out,
+  .articles-page>a.is-fade-back,
+  .articles-empty.is-empty-fade-in,
+  .articles-empty.is-empty-fade-back,
+  .articles-empty.is-empty-fade-out {
+    transition: none;
+  }
+}
+
+/* —— articles-empty 出入场：与文章卡片同套渐隐渐显 —— */
+.articles-empty.is-empty-fade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.articles-empty.is-empty-fade-back {
+  opacity: 0.7;
+  transform: translateY(0);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.articles-empty.is-empty-fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 /* =========================

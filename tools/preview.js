@@ -58,14 +58,31 @@ function send(res, status, body, headers) {
   res.end(body);
 }
 
+/** 旧的文章/视频地址 → 新目录；返回 null 表示不是旧地址 */
+function legacyTarget(pathname) {
+  const m = pathname.match(/^\/(article[^/]*|video[^/]*)$/);
+  if (!m) return null;
+  const name = m[1];
+  const folder = name.startsWith('video') ? 'videos' : 'articles';
+  return fs.existsSync(path.join(ROOT, folder, name + '.html'))
+    ? `/${folder}/${name}`
+    : null;
+}
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(url.parse(req.url).pathname);
 
   // 和 Pages 一样：带 .html 的地址跳回无扩展名版本
   if (pathname.endsWith('.html')) {
     const clean = pathname.replace(/\.html$/, '');
+    const moved = legacyTarget(clean);
+    if (moved) return send(res, 301, '', { Location: moved + (url.parse(req.url).search || '') });
     return send(res, 301, '', { Location: clean === '/index' ? '/' : clean });
   }
+
+  // 旧地址迁移（对应线上 _redirects）：/article10 -> /articles/article10
+  const moved = legacyTarget(pathname);
+  if (moved) return send(res, 301, '', { Location: moved + (url.parse(req.url).search || '') });
 
   let file = path.join(ROOT, pathname);
   if (!file.startsWith(ROOT)) return send(res, 403, '403 Forbidden');

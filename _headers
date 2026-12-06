@@ -53,7 +53,7 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 # ---------- HTML：故意保持不缓存 ----------
-# 这里不加 /* 规则：页面（含无扩展名的 /article10）继续走 Pages 默认的
+# 这里不加 /* 规则：页面（含无扩展名的 /articles/article10）继续走 Pages 默认的
 #   cache-control: public, max-age=0, must-revalidate
 # 这样每次部署都能立刻拿到新 HTML，而新 HTML 里带着新的 ?v= 指纹，
 # 静态资源自然跟着换新 —— 既没有"改了样式看不到"，也不用每次重下资源。

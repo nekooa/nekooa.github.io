@@ -6,29 +6,28 @@
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>添加了音乐播放器！ | ねねねこ</title>
-  <meta name="description" content="给博客接入小枫音乐播放器，支持歌单、歌词滚动显示，并与站点主题颜色联动。">
+  <title>人生第一只 fufu！ | ねねねこ</title>
+  <meta name="description" content="晒一晒入手的第一只 fufu，以及它背后的故事。">
   <meta name="author" content="holo-world">
-  <link rel="canonical" href="https://0u0.l.cd/article4">
+  <link rel="canonical" href="https://0u0.l.cd/articles/article9">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ねねねこ">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="添加了音乐播放器！ | ねねねこ">
-  <meta property="og:description" content="给博客接入小枫音乐播放器，支持歌单、歌词滚动显示，并与站点主题颜色联动。">
-  <meta property="og:url" content="https://0u0.l.cd/article4">
+  <meta property="og:title" content="人生第一只 fufu！ | ねねねこ">
+  <meta property="og:description" content="晒一晒入手的第一只 fufu，以及它背后的故事。">
+  <meta property="og:url" content="https://0u0.l.cd/articles/article9">
   <meta property="og:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="添加了音乐播放器！ | ねねねこ">
-  <meta name="twitter:description" content="给博客接入小枫音乐播放器，支持歌单、歌词滚动显示，并与站点主题颜色联动。">
+  <meta name="twitter:title" content="人生第一只 fufu！ | ねねねこ">
+  <meta name="twitter:description" content="晒一晒入手的第一只 fufu，以及它背后的故事。">
   <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
   <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
   <link rel="preconnect" href="https://a1.boltp.com">
   <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=181e14dfd2">
+  <link rel="stylesheet" href="/styles/bundle.css?v=490dd55840">
 </head>
-
 
 <body>
 
@@ -39,8 +38,9 @@
     </div>
   </div>
 
+  <!-- navbar -->
   <div class="navbar">
-    <div class="logo">更新日志4<span class="nav-time">2026-04-05</span></div>
+    <div class="logo">fufu!</div>
     <button id="settings-nav" class="settings-button" aria-label="设置">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path
@@ -49,7 +49,8 @@
     </button>
   </div>
 
-  <img loading="lazy" src="https://a1.boltp.com/2026/08/03/6a707e9c22bec.jpg" alt="头图" class="article-header">
+  <!-- 头图 -->
+  <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edf2ad6b8a.jpg" alt="头图" class="article-header">
 
   <!-- sidebar -->
   <div class="sidebar">
@@ -122,46 +123,85 @@
   </div>
 
 
-
   <div class="article-card" role="main">
 
-    <h2>添加了音乐播放器！</h2>
-
+    <h1 class="article-title">人生第一只fufu！</h1>
     <div class="article-meta">
-      <a href="/PAGEarticle?tag=更新日志" class="article-tag" data-no-spa># 更新日志</a>
-      <a href="/PAGEarticle?tag=博客" class="article-tag" data-no-spa># 博客</a>
-      <a href="/PAGEarticle?tag=播放器" class="article-tag" data-no-spa># 播放器</a>
+      <time datetime="2026-08-02">2026-08-14</time>
+      <span>·</span>
+      <a href="/PAGEarticle?tag=杂谈" class="article-tag"># 杂谈</a>
+      <a href="/PAGEarticle?tag=博客" class="article-tag"># 博客</a>
     </div>
-    <hr>
-    <p>部署了<a href="https://gitee.com/xfwlclub/xf-MusicPlayer" class="a">小枫音乐播放器</a></p>
-    <p>xf播放器太老掉牙了，优化极差，用 height 做动画不开硬件加速，reflow 狂掉帧啊</p>
-    <p>还有切歌，加载完音频后才切 UI 状态，操作卡顿</p>
-    <p>都改好了</p>
+    <hr class="article-divider">
+
+    <div class="article-body">
+
+      <h3>起因是看到了Q群里疯传的聊天记录：</h3>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edb1eaa5b0.jpg" alt="聊天记录">
+      </figure>
+
+      <p>遂前往会员购查看，发现情报是真的</p>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edb1ec3961.jpg">
+      </figure>
+      <div class="slogan">震 撼 美 味</div>
+
+      <p>翻看评论5分钟后：</p>
+      <div class="announcement">
+        售 罄 了
+      </div>
+
+      <p>只好换这个更贵的了</p>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edda80d51f.jpg">
+      </figure>
+
+      <h3>实物展示</h3>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edb1f381ad.jpg">
+        <figcaption>正面</figcaption>
+      </figure>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/14/6a7edda869c26.jpg">
+        <figcaption>背面</figcaption>
+      </figure>
+    </div>
+
+
+    <!-- 3. 上/下篇导航 -->
     <nav class="article-nav">
-      <a href="/article3" class="spa-link">
+      <a href="/articles/article8" class="spa-link">
         <span class="nav-label">← 上一篇</span>
-        <span class="nav-title">更新日志3</span>
+        <span class="nav-title">文章系统更新</span>
       </a>
-      <a href="/article5" class="spa-link">
+      <a href="/articles/article10" class="spa-link">
         <span class="nav-label">下一篇 →</span>
-        <span class="nav-title">许多更新 & 以后的计划</span>
+        <span class="nav-title">我的桌面配置与脚本</span>
       </a>
     </nav>
+
   </div>
 
-
+  <!-- 评论区 -->
   <div class="comment-content">
     <div class="giscus"></div>
   </div>
-  <footer class="footer"><a href="https://icp.gov.moe/?keyword=20263334" target="_blank">萌ICP备20263334号</a></footer>
-  <!-- SPA 脚本 -->
-  <script defer src="js/script.min.js?v=5729035cbe"></script>
 
+  <footer class="footer">
+    <a href="https://icp.gov.moe/?keyword=20263334" target="_blank">萌ICP备20263334号</a>
+  </footer>
+
+  <!-- 音乐播放器 -->
   <div id="xf-MusicPlayer" data-cdnName="./styles" data-themeColor="xf-girlPink" data-bottomHeight="7em"
     data-songList="18004217713">
   </div>
 
-  <script defer src="./xf-MusicPlayer.min.js?v=11b7898164"></script>
+  <!-- JS 脚本 -->
+  <script defer src="/js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="/js/viewer.js?v=0915250c13"></script>
+  <script defer src="/xf-MusicPlayer.min.js?v=c676549f76"></script>
+
 </body>
 
 </html>

@@ -132,8 +132,8 @@ window.addEventListener('DOMContentLoaded', function () {
             return Promise.resolve();
         };
 
-        const xfplayIconCSS = './styles/xfplayIcon.css';
-        const MusicPlayerCSS = './styles/xf-MusicPlayer.css';
+        const xfplayIconCSS = '/styles/xfplayIcon.css';
+        const MusicPlayerCSS = '/styles/xf-MusicPlayer.css';
 
         if (location.protocol === 'file:') {
             musicApi = 'https://api.xfyun.club';
@@ -1184,61 +1184,6 @@ window.addEventListener('DOMContentLoaded', function () {
 
             clickControl();
 
-            // 播放器 Ripple 效果（事件委托，自动覆盖动态创建的 .xf-songsItem）
-            MusicPlayerMain.addEventListener('pointerdown', function(e) {
-                // 动画关闭时禁用水波纹（与站点全局动画开关保持一致）
-                if (document.documentElement.classList.contains('animations-off')) return;
-                const target = e.target.closest(
-                    '.xf-switchPlayer, .xf-previousSong, .xf-playbackControl, .xf-nextSong, .xf-playlistBtn, .xf-songsItem'
-                );
-                if (!target) return;
-
-                const rect = target.getBoundingClientRect();
-                const diameter = Math.max(rect.width, rect.height);
-                const radius = diameter / 2;
-
-                const circle = document.createElement('span');
-                circle.classList.add('xf-ripple');
-                circle.style.width = circle.style.height = diameter + 'px';
-                circle.style.left = (e.clientX - rect.left - radius) + 'px';
-                circle.style.top = (e.clientY - rect.top - radius) + 'px';
-
-                const old = target.querySelector('.xf-ripple');
-                if (old) old.remove();
-
-                target.appendChild(circle);
-                void circle.offsetWidth;
-                circle.classList.add('is-active');
-
-                let released = false;
-                let fading = false;
-                let fadeTimer = 0;
-
-                const removeRipple = () => {
-                    clearTimeout(fadeTimer);
-                    circle.remove();
-                };
-
-                const fadeRipple = () => {
-                    if (fading) return;
-                    fading = true;
-                    circle.classList.add('is-releasing');
-                    fadeTimer = setTimeout(removeRipple, 360);
-                };
-
-                const releaseRipple = () => {
-                    document.removeEventListener('pointerup', releaseRipple);
-                    document.removeEventListener('pointercancel', releaseRipple);
-                    if (released) return;
-                    released = true;
-                    // 快速点击也立即渐隐
-                    fadeRipple();
-                };
-
-                document.addEventListener('pointerup', releaseRipple);
-                document.addEventListener('pointercancel', releaseRipple);
-            });
-            
             /* ---------- 展开/收起播放器面板 ---------- */
             const switchPlayerFun = () => {
                 const playerToggleClasses = () => {

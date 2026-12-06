@@ -189,11 +189,18 @@ function stampHtml() {
     hashes.set(rel, hashOf(fs.readFileSync(abs(rel))));
   }
 
-  const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
+  // 根目录 + articles/ + videos/ 的页面都要更新指纹。
+  // 文章/视频已迁入子目录，若只扫根目录，它们的 CSS/JS 会一直指向旧版本。
+  const htmlFiles = [];
+  for (const dir of [root, path.join(root, 'articles'), path.join(root, 'videos')]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith('.html')) htmlFiles.push(path.join(dir, f));
+    }
+  }
   let touched = 0;
 
-  for (const file of htmlFiles) {
-    const filePath = abs(file);
+  for (const filePath of htmlFiles) {
     const original = fs.readFileSync(filePath, 'utf8');
     let output = original;
 

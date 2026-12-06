@@ -6,29 +6,28 @@
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>你看看发布日期呢 | ねねねこ</title>
-  <meta name="description" content="一篇发布于 2026 年 7 月 21 日的随笔。">
+  <title>用 EdgeTunnel 给自己搞个梯子 · 二 | ねねねこ</title>
+  <meta name="description" content="补充上一篇的 EdgeTunnel 免费梯子教程">
   <meta name="author" content="holo-world">
-  <link rel="canonical" href="https://0u0.l.cd/article0721">
+  <link rel="canonical" href="https://0u0.l.cd/articles/article12">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ねねねこ">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="你看看发布日期呢 | ねねねこ">
-  <meta property="og:description" content="一篇发布于 2026 年 7 月 21 日的随笔。">
-  <meta property="og:url" content="https://0u0.l.cd/article0721">
-  <meta property="og:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
+  <meta property="og:title" content="用 EdgeTunnel 给自己搞个梯子 · 二 | ねねねこ">
+  <meta property="og:description" content="补充上一篇的 EdgeTunnel 免费梯子教程">
+  <meta property="og:url" content="https://0u0.l.cd/articles/article12">
+  <meta property="og:image" content="https://a1.boltp.com/2026/12/06/6b14dfd0ce131.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="你看看发布日期呢 | ねねねこ">
-  <meta name="twitter:description" content="一篇发布于 2026 年 7 月 21 日的随笔。">
-  <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
+  <meta name="twitter:title" content="用 EdgeTunnel 给自己搞个梯子 · 二 | ねねねこ">
+  <meta name="twitter:description" content="补充上一篇的 EdgeTunnel 免费梯子教程">
+  <meta name="twitter:image" content="https://a1.boltp.com/2026/12/06/6b14dfd0ce131.jpg">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
   <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
   <link rel="preconnect" href="https://a1.boltp.com">
   <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=181e14dfd2">
+  <link rel="stylesheet" href="/styles/bundle.css?v=490dd55840">
 </head>
-
 
 <body>
 
@@ -39,8 +38,9 @@
     </div>
   </div>
 
+  <!-- navbar -->
   <div class="navbar">
-    <div class="logo">no title<span class="nav-time">2026-07-21</span></div>
+    <div class="logo">用 EdgeTunnel 给自己搞个梯子 · 二</div>
     <button id="settings-nav" class="settings-button" aria-label="设置">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path
@@ -49,7 +49,7 @@
     </button>
   </div>
 
-  <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a71747bb5006.png" alt="头图" class="article-header">
+  <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14dfd0ce131.jpg" alt="头图" class="article-header">
 
   <!-- sidebar -->
   <div class="sidebar">
@@ -122,55 +122,163 @@
   </div>
 
 
-
   <div class="article-card" role="main">
-    <h1 class="article-title">你看看发布日期呢</h1>
+
+    <!-- 1. 文章头部 -->
+    <h1 class="article-title">用 EdgeTunnel 给自己搞个梯子 · 二</h1>
     <div class="article-meta">
-      <time datetime="2026-07-21">2026-07-21</time>
+      <time datetime="2026-12-06">2026-12-06</time>
       <span>·</span>
-      <a href="/PAGEarticle?tag=杂谈" class="article-tag" data-no-spa># 杂谈</a>
-      <a href="/PAGEarticle?tag=博客" class="article-tag" data-no-spa># 博客</a>
+      <span>约 12 分钟阅读</span>
+      <span>·</span>
+      <a href="/PAGEarticle?tag=教程" class="article-tag"># 教程</a>
+      <a href="/PAGEarticle?tag=CloudFlare" class="article-tag"># CloudFlare</a>
+      <a href="/PAGEarticle?tag=梯子" class="article-tag"># 梯子</a>
     </div>
     <hr class="article-divider">
 
     <!-- 2. 文章正文 -->
     <div class="article-body">
-      <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+      <blockquote>
+        <p>由于 ClouDNS 在境内可访问性不高，所以补充一下使用 DNSHE 的版本，以及一些新的注意事项。没有阅读上一篇教程的请先前往阅读。</p>
+            <a href="/articles/article6.html" class="a" target="_blank">上一篇教程在这里</a>
+      </blockquote>
+
+      <h2 id="prepare">一、准备工作<a class="heading-anchor" href="#prepare">#</a></h2>
+      <h3 id="prepare-1">1. 注册并登录 CloudFlare 账号<a class="heading-anchor" href="#prepare-1">#</a></h3>
+      <p>同上一篇教程 <a href="/articles/article6#prepare-1" class="a" target="_blank">在这里</a></p>
+
+      <h3 id="prepare-2">2. 注册并登录 DNSHE 账号<a class="heading-anchor" href="#prepare-2">#</a></h3>
+      <p>DNSHE 类似 ClouDNS，也能免费注册域名</p>
+      <p>打开 <a href="https://my.dnshe.com/index.php?m=domain_hub" class="a" target="_blank">DNSHE 官网</a>，注册并登录。</p>
+      <div class="thoughts">邀请码：RFFF663653</div>
+
+      <h2 id="deploy">二、开始部署<a class="heading-anchor" href="#deploy">#</a></h2>
+      <h3 id="deploy-1">1. 创建 Pages 应用程序<a class="heading-anchor" href="#deploy-1">#</a></h3>
+      <p>这一步与上一篇教程有所出入，因为 CloudFlare 已经关闭了 Pages 演示项目压缩包的下载入口，且控制面板界面有所改动（不明白 CloudFlare 为什么要把 Pages 入口藏这么深）。但是没关系，直接上传部署 edgetunnel-main.zip 也可以。</p>
+      <ol>
+        <li>点击 <a href="https://github.com/cmliu/edgetunnel/archive/refs/heads/main.zip" class="a" target="_blank">edgetunnel-main.zip </a>下载 EdgeTunnel 项目压缩包备用；</li>
+        <li>进入 <a href="https://dash.cloudflare.com" class="a" target="_blank">CloudFlare 控制面板</a>，点击侧边栏中 <strong>计算</strong> &gt; <strong>Workers 和 Pages</strong> &gt; <strong>创建应用程序</strong> &gt; <strong>上传您的静态文件</strong>；</li>
+      </ol>
       <figure>
-        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a71812b90d02.png" alt="ciallo">
-        <figcaption>0721宣传大使： 0D00</figcaption>
+        <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14d5d97d0d6.png" alt="CloudFlare 创建应用程序界面">
       </figure>
-      <p> 0721节快乐！</p>
-      <p> Ciallo～ (∠・ω< )⌒★</p>
+      <div class="announcement"><strong>注意！</strong>不要在下面直接上传压缩包，那是创建 Workers，要去上面的 <strong>需要使用旧版 Pages 工作流？继续前往 Pages</strong>！</div>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14d623d5b45.png" alt="选择 Pages 开始使用">
+      </figure>
+      <ol start="3">
+        <li>点击 <strong>拖放文件</strong> &gt; <strong>开始使用</strong>；</li>
+      </ol>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a717ea73ed68.png" alt="拖放文件界面">
+      </figure>
+      <ol start="4">
+        <li>项目名称<strong>随便填一个就好，但必须是全新的名字，避免出现错误</strong>，推荐末尾补上任意数字，如 <code>neko800767</code>；</li>
+      </ol>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a717ea74ae75.png" alt="填写项目名称">
+      </figure>
+      <p>这一步填写名称后，CloudFlare 将会生成一个 <strong>你填写的名字</strong>.pages.dev 的网址，记住它，后面有用。</p>
+      <ol start="5">
+        <li>点击 <strong>内容</strong>，选择刚刚下载的 <strong>edgetunnel-main.zip</strong> 压缩包，等待上传完成；</li>
+      </ol>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a717ea73b12e.png" alt="上传压缩包">
+      </figure>
+      <ol start="6">
+        <li>点击 <strong>部署站点</strong>，等待部署完成；</li>
+        <li>提示成功，代表初始化部署完成！</li>
+      </ol>
+
+      <h3 id="deploy-2">2. 设置管理员变量<a class="heading-anchor" href="#deploy-2">#</a></h3>
+      <p>这一步同 <a href="/articles/article6#deploy-2" class="a" target="_blank">上一篇教程</a>。</p>
+
+      <h3 id="deploy-2">3. 绑定 KV 命名空间<a class="heading-anchor" href="#deploy-3">#</a></h3>
+      <p>这一步同 <a href="/articles/article6#deploy-3" class="a" target="_blank">上一篇教程</a>。</p>
+
+      <h3 id="deploy-4">4. 重新部署，使其变量生效<a class="heading-anchor" href="#deploy-4">#</a></h3>
+      <p>即使之前已经部署过一遍，这里仍然要再部署一次，以使刚才的改动生效</p>
+      <ol start="1">
+        <li>点击右上角 <strong>创建部署</strong>，上传之前下载的 <strong>edgetunnel-main.zip</strong> 压缩包；</li>
+      </ol>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a71737cca946.png" alt="创建部署">
+      </figure>
+      <ol start="2">
+        <li>部署环境选择 <strong>生产</strong>，点击 <strong>内容</strong>，选择 <strong>edgetunnel-main.zip</strong> 压缩包，等待上传完成；</li>
+      </ol>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/08/04/6a717ea745ba8.png" alt="选择生产环境并上传">
+      </figure>
+      <ol start="3">
+        <li>点击 <strong>保存并部署</strong>，等待部署完成。</li>
+      </ol>
+      <div class="announcement"><strong>注意！</strong>如需修改管理员密码，修改完变量之后必须重新上传部署，否则变量无法生效！</div>
+
+      <h3 id="deploy-5">5. 注册自定义域名<a class="heading-anchor" href="#deploy-5">#</a></h3>
+      <ol start="1">
+        <li>我们在「准备工作」中已经登录好了 DNSHE 账号，现在进入 <a href="https://my.dnshe.com/index.php?m=domain_hub" class="a" target="_blank">DNSHE免费域名管理平台</a>；</li>
+        <li>选择 <strong>奖励中心</strong>，前往绑定 TOTP，绑定后才能使用免费注册名额</li>
+        <li>根据页面提示下载 Google Authenticator，通过 Google Authenticator 扫描网站给出的二维码或复制密钥到 Google Authenticator 内进行验证</li>
+      </ol>
+      <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14da955f6fc.png" alt="绑定 TOTP">
+      <ol start="4">
+        <li>回到 <a href="https://my.dnshe.com/index.php?m=domain_hub" class="a" target="_blank">DNSHE免费域名管理平台</a>，注册一个新域名（推荐 <code>cn.mt</code>）</li>
+        <li>点击 <strong>管理域名</strong> &gt; <strong>添加解析</strong>，<strong>记录类型</strong>选择 <strong>CNAME</strong>，记录名称填写 <code>@</code>；</li>
+        <li><strong>记录内容</strong>填写你在步骤 1 中 CloudFlare 生成的 <strong>你填写的名字</strong>.pages.dev 的网址；</li>
+      </ol>
+      <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14dd24b7eee.png" alt="添加 CNAME">
+      <ol start="7">
+        <li>点击 <strong>更新</strong>，几分钟后，解析就会自动生效！</li>
+      </ol>
+
+      <h3 id="deploy-6">6. 绑定自定义域名<a class="heading-anchor" href="#deploy-6">#</a></h3>
+      <p>这一步同 <a href="/articles/article6#deploy-6" class="a" target="_blank">上一篇教程</a>。</p>
+
+      <div class="slogan">大功告成！你已经成功部署好了 EdgeTunnel！</div>
+
+      <h2 id="usage">三、使用<a class="heading-anchor" href="#usage">#</a></h2>
+      <p>访问 <code>/admin</code> 即可登录管理页面。例如我绑定的自定义域名 <code>neneneko.cn.mt</code>，则需要访问 <code>neneneko.cn.mt/admin</code>。</p>
+      <p>输入管理员密码即可进入管理页面，直接复制自适应订阅链接导入你的客户端即可使用！</p>
+
+
     </div>
 
+
+    <!-- 3. 上/下篇导航 -->
     <nav class="article-nav">
-      <a href="/article6" class="spa-link">
+      <a href="/articles/article11" class="spa-link">
         <span class="nav-label">← 上一篇</span>
-        <span class="nav-title">EdgeTunnel</span>
+        <span class="nav-title">我的桌面配置与脚本 · 二</span>
       </a>
-      <a href="/article8" class="spa-link">
-        <span class="nav-label">下一篇 →</span>
-        <span class="nav-title">文章系统更新</span>
+      <a>
+        <span class="nav-label">没有下一篇</span>
+        <span class="nav-title">这是最新一篇！</span>
       </a>
     </nav>
 
   </div>
 
-
+  <!-- 评论区 -->
   <div class="comment-content">
     <div class="giscus"></div>
   </div>
-  <footer class="footer"><a href="https://icp.gov.moe/?keyword=20263334" target="_blank">萌ICP备20263334号</a></footer>
-  <!-- SPA 脚本 -->
-  <script defer src="js/script.min.js?v=5729035cbe"></script>
-  <script defer src="js/viewer.js?v=0915250c13"></script>
 
+  <footer class="footer">
+    <a href="https://icp.gov.moe/?keyword=20263334" target="_blank">萌ICP备20263334号</a>
+  </footer>
+
+  <!-- 音乐播放器 -->
   <div id="xf-MusicPlayer" data-cdnName="./styles" data-themeColor="xf-girlPink" data-bottomHeight="7em"
     data-songList="18004217713">
   </div>
 
-  <script defer src="./xf-MusicPlayer.min.js?v=11b7898164"></script>
+  <!-- JS 脚本 -->
+  <script defer src="/js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="/js/viewer.js?v=0915250c13"></script>
+  <script defer src="/xf-MusicPlayer.min.js?v=c676549f76"></script>
+
 </body>
 
 </html>

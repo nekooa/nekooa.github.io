@@ -10,9 +10,9 @@
 
 ## 本地预览
 
-站点是纯静态的，但**站内链接是无扩展名写法**（`/article10` 而不是 `article10.html`，
+站点是纯静态的，但**站内链接是无扩展名写法**（`/articles/article10` 而不是 `articles/article10.html`，
 和 Cloudflare Pages 的清理 URL 行为保持一致，见下面"性能约定"）。
-`python3 -m http.server` 只会按文件路径找文件，访问 `/article10` 会直接 404，
+`python3 -m http.server` 只会按文件路径找文件，访问 `/articles/article10` 会直接 404，
 所以请用仓库自带的小服务器：
 
 ```bash
@@ -20,8 +20,9 @@ npm run serve        # http://127.0.0.1:8000
 # 或 node tools/preview.js 8080
 ```
 
-它会补上 Pages 的两条行为：`/article10` → 返回 `article10.html`；
-访问 `*.html` → 301 跳回无扩展名版本（顺便提醒你别把链接写回带 `.html` 的）。
+它会补上 Pages 的几条行为：`/articles/article10` → 返回 `articles/article10.html`；
+访问 `*.html` → 301 跳回无扩展名版本；旧的 `/article10`、`/video1`
+→ 301 跳到 `/articles/...`、`/videos/...`（与根目录 `_redirects` 一致）。
 
 部署不需要构建步骤：GitHub Pages / CloudFlare Pages 直接发布仓库根目录。
 
@@ -43,6 +44,8 @@ npm run serve        # http://127.0.0.1:8000
 2. 本地 `npm run serve` 已按同样行为实现（未匹配路径 → `404.html` + 404 状态码），
    和线上（存在顶层 `404.html` 时）的表现一致。
 3. `sitemap.xml` 与所有页面的 `canonical` / `og:url` 都写死了域名 `https://0u0.l.cd`，换域名时要一起改。
+4. 文章和视频已迁入 `/articles/`、`/videos/`；旧的 `/article10`、`/video1` 由根目录
+   `_redirects` 做 301，别删这个文件，否则旧链接和搜索引擎收录会断。
 
 ## 构建
 
@@ -76,7 +79,7 @@ npm run build   # 生成产物 + 合并 CSS + 刷新资源指纹
 
 这些约定是为了不再回到"点一下等好几秒"的状态：
 
-1. **站内链接一律无扩展名**：写成 `href="/article10"`，不要写 `href="/article10.html"`。
+1. **站内链接一律无扩展名**：写成 `href="/articles/article10"`，不要写 `href="/articles/article10.html"`。
    Pages 会把带 `.html` 的地址 308 跳到无扩展名版本，等于每次点击多一个完整往返。
    侧边栏高亮、SPA 路由都基于 `pageKey()` 归一化后比较，写错扩展名会认不出来。
 2. **`js/script.js` 里的 `loadPage()` 只管换 DOM**：取 HTML 由 `fetchPageHTML()` 负责，
@@ -97,9 +100,10 @@ npm run build   # 生成产物 + 合并 CSS + 刷新资源指纹
 | `index.html` | 首页 |
 | `404.html` | 自定义 404 页（同时用于关闭 Pages 的 SPA 回退） |
 | `PAGE*.html` | 主页 / 文章 / 影音 / 项目 / 关于 的分区页 |
-| `article*.html` | 文章（含上一篇/下一篇导航） |
+| `articles/article*.html` | 文章（含上一篇/下一篇导航） |
 | `novel*.html` | 小说连载 |
-| `video*.html` | 影音页 |
+| `videos/video*.html` | 影音页 |
+| `_redirects` | 旧文章/视频地址 → 新目录的 301 规则 |
 | `js/` | 站点脚本与其压缩产物 |
 | `styles/` | 样式（含主题变量、文章排版、播放器、giscus 主题） |
 | `vendor/` | 自托管的第三方库（highlight.js、web-mascot 桌宠引擎） |

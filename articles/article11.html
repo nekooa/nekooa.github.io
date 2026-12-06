@@ -9,13 +9,13 @@
   <title>我的桌面配置与脚本 · 二：kitty、fish、fastfetch 与 Noctalia | ねねねこ</title>
   <meta name="description" content="接上一篇的 CachyOS + niri，补齐每天真正在用的四件套：kitty 终端、fish 交互 Shell、fastfetch 系统信息，以及 Noctalia Shell v5 里实际改过的主题、Bar、Dock、锁屏与插件配置。">
   <meta name="author" content="holo-world">
-  <link rel="canonical" href="https://0u0.l.cd/article11">
+  <link rel="canonical" href="https://0u0.l.cd/articles/article11">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ねねねこ">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="我的桌面配置与脚本 · 二：kitty、fish、fastfetch 与 Noctalia | ねねねこ">
   <meta property="og:description" content="接上一篇的 CachyOS + niri，补齐每天真正在用的四件套：kitty 终端、fish 交互 Shell、fastfetch 系统信息，以及 Noctalia Shell v5 里实际改过的主题、Bar、Dock、锁屏与插件配置。">
-  <meta property="og:url" content="https://0u0.l.cd/article11">
+  <meta property="og:url" content="https://0u0.l.cd/articles/article11">
   <meta property="og:image" content="https://a1.boltp.com/2026/10/24/6adc19d942ed6.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="我的桌面配置与脚本 · 二：kitty、fish、fastfetch 与 Noctalia | ねねねこ">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://a1.boltp.com">
   <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=181e14dfd2">
+  <link rel="stylesheet" href="/styles/bundle.css?v=490dd55840">
 </head>
 
 <body>
@@ -131,17 +131,18 @@
       <span>·</span>
       <span>约 12 分钟阅读</span>
       <span>·</span>
-      <a href="/PAGEarticle?tag=kitty" class="article-tag" data-no-spa># kitty</a>
-      <a href="/PAGEarticle?tag=fish" class="article-tag" data-no-spa># fish</a>
-      <a href="/PAGEarticle?tag=fastfetch" class="article-tag" data-no-spa># fastfetch</a>
-      <a href="/PAGEarticle?tag=Noctalia" class="article-tag" data-no-spa># Noctalia</a>
+      <a href="/PAGEarticle?tag=kitty" class="article-tag"># kitty</a>
+      <a href="/PAGEarticle?tag=fish" class="article-tag"># fish</a>
+      <a href="/PAGEarticle?tag=fastfetch" class="article-tag"># fastfetch</a>
+      <a href="/PAGEarticle?tag=Noctalia" class="article-tag"># Noctalia</a>
+      <a href="/PAGEarticle?tag=Linux" class="article-tag"># Linux</a>
     </div>
     <hr class="article-divider">
 
     <!-- 2. 文章正文 -->
     <div class="article-body">
 
-      <p>上一篇写了 niri、Noctalia 的壁纸 Hook 和 SDDM 自动换壁纸，这一篇把剩下的部分补齐：<strong>kitty、fish、fastfetch，以及 Noctalia Shell v5 里我真正改过的设置</strong>。</p>
+      <p>上一篇写了 niri、Noctalia 的壁纸 Hook 和 SDDM 自动换壁纸，这一篇把剩下的部分补齐：<strong>kitty、fish、fastfetch，以及 Noctalia Shell v5 里改过的设置</strong>。</p>
 
       <p>和上一篇一样，这不是教程，是配置文件加上"为什么这么写"的记录。看见 <code>/home/sagiriworld</code> 就换成你自己的用户名。</p>
 
@@ -273,7 +274,7 @@ inactive_tab_background #41474f
 cursor_trail_color      #c1c7d0
       </code-box>
 
-      <p>也就是说，kitty 里没有任何一个颜色是我手写的。换壁纸 → Noctalia 重新取色 → 自动重写这个文件 → 新开的 kitty 就是新配色。<strong>排版归 kitty，颜色归桌面</strong>，这是我觉得最舒服的分工。</p>
+      <p>也就是说，kitty 里没有任何一个颜色是手写的。换壁纸 → Noctalia 重新取色 → 自动重写这个文件 → 新开的 kitty 就是新配色。<strong>排版归 kitty，颜色归桌面</strong>，这是我觉得最舒服的分工。</p>
 
       <p>顺带一提，Noctalia 用的是 Material 3 的 <code>m3-content</code> 方案——从一张壁纸里推出一整套协调的颜色。这个站点也在模仿 Material 3，所以看起来应该挺眼熟（我是真的很喜欢 Material 3！）。</p>
 
@@ -329,11 +330,11 @@ jorgebucaran/nvm.fish
       <figure>
         <img loading="lazy"
           src="https://a1.boltp.com/2026/11/14/6af80be275de0.png"
-          alt="kovial 主题的 fish 提示符截图：圆角箭头、圆括号包住的主机名 cachyos-sagiri、方括号包住的当前目录 ~">
+          alt="kovial 主题的 fish 提示符截图">
         <figcaption>改完后的提示符：圆角箭头、<code>(主机名)</code>、<code>[目录]</code></figcaption>
       </figure>
 
-      <p>原版用的是 <code>┌──</code> 和 <code>└──▶</code>，我在这个文件上改了三处细节，直接看 diff 最清楚：</p>
+      <p>原版用的是 <code>┌──</code> 和 <code>└──▶</code>，我在这个文件上改了三处细节：</p>
 
       <code-box data-lang="diff">
 --- a/functions/fish_prompt.fish
@@ -559,7 +560,7 @@ jorgebucaran/nvm.fish
       <h3>几个细节</h3>
 
       <ul>
-        <li><strong>边框是画出来的，不是组件。</strong><code>custom</code> 模块的 <code>format</code> 里直接写 <code>╭────╮</code>，前面拼上 ANSI 颜色（<code>\u001b[32m</code> 是绿色）。四组分别是绿、黄、蓝、品红，靠等宽字体对齐。（这里的 ANSI 颜色实际上会被 noctalia 覆盖）</li>
+        <li><strong>边框是画出来的。</strong><code>custom</code> 模块的 <code>format</code> 里直接写 <code>╭────╮</code>，前面拼上 ANSI 颜色（<code>\u001b[32m</code> 是绿色）。四组分别是绿、黄、蓝、品红，靠等宽字体对齐。（这里的 ANSI 颜色实际上会被 noctalia 覆盖）</li>
         <li><strong><code>keyWidth: 15</code> 是灵魂。</strong>所有 key 都被填到 15 个字符宽，右边的值才会整齐地站成一列；<code>keyColor</code> 和分组框同色，视觉上就是一组。</li>
         <li><strong>图片 logo 走 kitty 图形协议。</strong><code>"type": "kitty"</code> 只在支持该协议的终端里显示图片；换到 foot / 传统终端要改成 ASCII 或其它 type，否则那块会空着。</li>
         <li><strong>图标是 Nerd Font 私用区字符。</strong>字体不对就会变成方块或问号——这也是为什么 kitty 的字体必须是 Nerd Font。</li>
@@ -568,7 +569,7 @@ jorgebucaran/nvm.fish
       <figure>
         <img loading="lazy"
           src="https://a1.boltp.com/2026/11/14/6af80bf5589ce.png"
-          alt="fastfetch 实际输出截图：左侧是 kitty 图形协议显示的动漫立绘 logo，右侧是硬件、软件、桌面、安装时长四个分组框">
+          alt="fastfetch 实际输出截图">
         <figcaption>实际输出：左边 logo，右边四组信息</figcaption>
       </figure>
 
@@ -643,10 +644,9 @@ pinned = [ "chromium", "bettbox", "localsend", "qq", "lmms", "code-oss", "deepse
       </code-box>
 
       <ul>
-        <li><strong>Bar 是贴着顶边的一条。</strong><code>margin_edge = 0</code>、<code>margin_ends = 0</code>、<code>radius = 0</code>，所以它从屏幕左边缘一直铺到右边缘，没有圆角，也不是浮动条；<code>padding = 14</code> 是 bar 两端到 start / end 区的内边距。</li>
-        <li><strong>胶囊是每个 widget 自己的。</strong><code>capsule = true</code> 不是把整条 bar 做成胶囊，而是给 bar 上的<strong>每个 widget</strong>各套一层：<code>capsule_fill = "surface"</code> 填 surface 色、<code>capsule_opacity = 0.4</code>、<code>capsule_thickness = 0.76</code>（占 bar 厚度的 76%）；没写 <code>capsule_radius</code>，所以自动取 pill 圆角。</li>
+        <li><strong>Bar 是贴着顶边的一条：</strong><code>margin_edge = 0</code>、<code>margin_ends = 0</code>、<code>radius = 0</code>，<code>padding = 14</code> 是 bar 两端的内边距。</li>
         <li><strong>背景半透明 + 模糊。</strong><code>background_opacity = 0.49</code>，<code>compositor_blur = true</code> 向合成器声明一块模糊区域，让壁纸透上来。</li>
-        <li><strong>三段式布局。</strong><code>start</code> 放时间和当前窗口，<code>center</code> 放工作区，<code>end</code> 放托盘、剪贴板、网络、蓝牙、电池、音量、亮度和 <code>mpvpaper</code>——bongocat 那只猫已经从这一排移掉了。</li>
+        <li><strong>三段式布局。</strong><code>start</code> 放时间和当前窗口，<code>center</code> 放工作区，<code>end</code> 放托盘、剪贴板、网络、蓝牙、电池、音量、亮度</li>
         <li><strong>Dock 开了放大和运行指示。</strong><code>magnification</code> + <code>scale = 1.45</code>，鼠标划过时图标会放大；<code>show_running = true</code> 给正在运行的应用加小圆点。</li>
         <li><strong><code>pinned</code> 是固定项。</strong>固定的是应用 id / 名称，重装应用后如果对不上号，删掉重 pin 一次就行。</li>
       </ul>
@@ -654,15 +654,15 @@ pinned = [ "chromium", "bettbox", "localsend", "qq", "lmms", "code-oss", "deepse
       <figure>
         <img loading="lazy"
           src="https://a1.boltp.com/2026/11/14/6af80bf27ddef.png"
-          alt="Noctalia 顶栏截图：左侧是时间与日期，中间是四个工作区编号，右侧是托盘、剪贴板、网络、蓝牙、音量与亮度">
+          alt="Noctalia 顶栏截图">
         <figcaption>顶栏：左时钟、中工作区、右系统状态</figcaption>
       </figure>
 
       <figure>
         <img loading="lazy"
           src="https://a1.boltp.com/2026/11/14/6af80bf69de3f.png"
-          alt="顶栏右侧 widget 放大图：托盘抽屉、QQ、Telegram、剪贴板、Wi-Fi、蓝牙、音量 100%、输入音量 20%、亮度 100%">
-        <figcaption>右侧 widget 放大：托盘、剪贴板、网络、蓝牙、音量 / 输入音量 / 亮度</figcaption>
+          alt="顶栏右侧 widget 放大图">
+        <figcaption>右侧 widget 放大：托盘、剪贴板、网络、蓝牙、电量、音量、亮度</figcaption>
       </figure>
 
       <figure>
@@ -672,73 +672,28 @@ pinned = [ "chromium", "bettbox", "localsend", "qq", "lmms", "code-oss", "deepse
         <figcaption>Dock：放大效果 + 运行指示</figcaption>
       </figure>
 
-      <h3>锁屏与空闲</h3>
-
-      <table>
-        <thead>
-          <tr>
-            <th>项</th>
-            <th>值</th>
-            <th>说明</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>锁屏</td>
-            <td><code>enabled = true</code>，<code>fingerprint = false</code></td>
-            <td>指纹关了；合盖前仍然先锁</td>
-          </tr>
-          <tr>
-            <td>锁屏外观</td>
-            <td><code>blur_intensity</code> / <code>tint_intensity</code> = 0</td>
-            <td>不模糊不压暗；登录框 surface_container</td>
-          </tr>
-          <tr>
-            <td>锁屏组件</td>
-            <td><code>lockscreen_widgets = true</code></td>
-            <td>两个登录框：eDP-1 + winit</td>
-          </tr>
-          <tr>
-            <td>空闲</td>
-            <td>熄屏 600s / 锁屏 660s</td>
-            <td>10 分钟关屏，11 分钟锁屏</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <p>桌面上还开了四个 desktop widget：时钟、天气、播放器、可视化。</p>
+      <p>桌面上还放了四个小组件：时钟、天气、播放器、可视化。</p>
 
       <h3>Hook：壁纸变化 → SDDM</h3>
 
-      <p>上一篇那个 SDDM 壁纸同步脚本，就是在这里挂上：</p>
+      <p>上一篇那个 SDDM 壁纸同步脚本就是在这里挂上：</p>
 
       <code-box data-lang="ini">
 [hooks]
 wallpaper_changed = "~/.local/bin/sddm-wallpaper-sync"
       </code-box>
-
-      <h2 id="section-6">小结<a class="heading-anchor" href="#section-6">#</a></h2>
-
-      <p>四件东西，四种性格：kitty 只管排版，颜色全交给桌面；fish 几乎没有配置，重活都给了插件；fastfetch 是纯粹的"排版软件"；Noctalia 则是把壁纸、配色、模板串起来的那个枢纽。</p>
-
-      <p>它们之间真正的粘合剂是 Noctalia 的模板系统——一份壁纸配色，同步到终端、状态栏、btop、cava。配置越少，越不容易坏；颜色越统一，越不需要调。</p>
-
-      <div class="thoughts">
-        配置写到一定程度，追求的就该是"半年不用打开它"。
-      </div>
-
     </div>
 
 
     <!-- 3. 上/下篇导航 -->
     <nav class="article-nav">
-      <a href="/article10" class="spa-link">
+      <a href="/articles/article10" class="spa-link">
         <span class="nav-label">← 上一篇</span>
         <span class="nav-title">我的桌面配置与脚本</span>
       </a>
-      <a>
-        <span class="nav-label">没有下一篇</span>
-        <span class="nav-title">这是最新一篇！</span>
+      <a href="/articles/article12" class="spa-link">
+        <span class="nav-label">下一篇 →</span>
+        <span class="nav-title">用 EdgeTunnel 给自己搞个梯子 · 二</span>
       </a>
     </nav>
 
@@ -759,9 +714,9 @@ wallpaper_changed = "~/.local/bin/sddm-wallpaper-sync"
   </div>
 
   <!-- JS 脚本 -->
-  <script defer src="js/script.min.js?v=5729035cbe"></script>
-  <script defer src="js/viewer.js?v=0915250c13"></script>
-  <script defer src="./xf-MusicPlayer.min.js?v=11b7898164"></script>
+  <script defer src="/js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="/js/viewer.js?v=0915250c13"></script>
+  <script defer src="/xf-MusicPlayer.min.js?v=c676549f76"></script>
 
 </body>
 

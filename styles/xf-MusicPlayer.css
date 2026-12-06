@@ -923,29 +923,10 @@
 }
 
 /* =========================
-   播放器 Ripple 效果
+   Ripple 裁剪
+   水波纹本身由 js/script.js 的全局 ripple 统一生成（.ripple），
+   这里只负责给播放器控件建立定位与裁剪，避免波纹溢出按钮。
 ========================= */
-#xf-MusicPlayer .xf-ripple {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  pointer-events: none;
-  transform: scale(0.25);
-  opacity: 0.8;
-  transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s linear;
-  will-change: transform, opacity;
-}
-
-/* 按住时扩散到最大并保持，松开后由 JS 加 .is-releasing 渐隐 */
-#xf-MusicPlayer .xf-ripple.is-active {
-  transform: scale(2.5);
-  opacity: 1;
-}
-
-#xf-MusicPlayer .xf-ripple.is-releasing {
-  opacity: 0;
-}
-
 /* .xf-switchPlayer 已有 position:absolute，只需加 overflow */
 #xf-MusicPlayer .xf-MusicPlayer-Main .xf-switchPlayer {
   overflow: hidden;
@@ -957,4 +938,20 @@
 #xf-MusicPlayer .xf-MusicPlayer-Main .xf-songsItem {
   position: relative;
   overflow: hidden;
+}
+
+/* 上一首/播放/下一首/歌单：hover 底色是 35px 圆，
+   水波纹也按同一个圆裁剪（留 0.5px 余量，避免裁到 hover 圆的抗锯齿边），
+   否则会被元素的方形盒子裁成方框 */
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl li,
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-bottomControl .xf-playlistBtn {
+  clip-path: circle(18px at 50% 50%);
+}
+
+/* 按钮盒子（约 26px）比 hover 圆（35px）小，
+   默认 2.5 倍只够从中心铺满；按在边缘/角落时波纹会差一圈。
+   圆形控件把最大倍率提到 4，保证从任意角落按下都能铺满整个圆。 */
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl li .ripple.is-active,
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-bottomControl .xf-playlistBtn .ripple.is-active {
+  transform: scale(4);
 }
