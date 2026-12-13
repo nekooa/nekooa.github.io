@@ -1141,6 +1141,7 @@ async function loadPage(url, addToHistory = true) {
   if (settingsDialog && settingsDialog.classList.contains('open')) {
     settingsDialog.classList.remove('open');
     settingsDialog.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('settings-open');
   }
 
   showNavProgress();
@@ -2675,7 +2676,8 @@ function createSelectField(wrap, { onChange } = {}) {
   /** 按触发框位置摆放面板（下方不够高时向上翻） */
   function place() {
     const rect = field.getBoundingClientRect();
-    panel.style.minWidth = Math.max(Math.round(rect.width), 120) + 'px';
+    // 96 而不是 120：移动端触发框只有 96px，面板再宽就会横出触发框、被夹到右边
+    panel.style.minWidth = Math.max(Math.round(rect.width), 96) + 'px';
     const panelH = panel.offsetHeight;
     const flip = rect.bottom + panelH + 12 > window.innerHeight && rect.top > panelH + 12;
     panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8)) + 'px';
@@ -3018,6 +3020,8 @@ function createSettingsDialog() {
   const closeDialog = () => {
     dialog.classList.remove('open');
     dialog.setAttribute('aria-hidden', 'true');
+    // 解锁背景滚动
+    document.documentElement.classList.remove('settings-open');
     // 面板挂在 body 上，关弹窗时要一并收起
     if (themeField) themeField.close();
     if (mascotField) mascotField.close();
@@ -3180,6 +3184,8 @@ function openSettingsDialog() {
   void dialog.offsetWidth;
   dialog.classList.add('open');
   dialog.setAttribute('aria-hidden', 'false');
+  // 锁住背景滚动：面板内容不足一屏时，滚动手势会整段传给 body
+  document.documentElement.classList.add('settings-open');
   if (themeFieldRef) themeFieldRef.setValue(ThemeManager.getTheme());
   syncMascotLock();
   ColorThemeManager.updateActiveButton(ColorThemeManager.getColor());
@@ -3874,9 +3880,17 @@ const HomeScrollSnap = (() => {
     lockTimer = setTimeout(() => { locked = false; }, REDUCED_MQ.matches ? 60 : LOCK_MS);
   }
 
+  /* 设置弹窗打开时整页被锁住：滚轮 / 触控只该滚弹窗自己的内容，
+     不能再被这里当成“翻一段”的手势，否则弹窗里滚动会带着首页跳段 */
+  function settingsDialogOpen() {
+    const dialog = document.getElementById('settingsDialog');
+    return !!(dialog && dialog.classList.contains('open'));
+  }
+
   function onWheel(e) {
     /* Ctrl+滚轮是缩放，不拦 */
     if (e.ctrlKey || !DESKTOP_MQ.matches) return;
+    if (settingsDialogOpen()) return;
     /* 指针停在横向卡片列表上、这个方向还能推动它：这一次滚轮归容器，
        既不做整页分段滚动，也不拦默认行为（容器自己的监听器会 preventDefault）。
        容器滚到头时 horizontalWheelOwner 返回 null，滚轮自动交还给页面。 */
@@ -3914,6 +3928,7 @@ const HomeScrollSnap = (() => {
 
   function onTouchStart(e) {
     if (!DESKTOP_MQ.matches || e.touches.length !== 1) return;
+    if (settingsDialogOpen()) return;
     /* 上一次吸附还没走完就再摸：交给手势 */
     locked = false;
     clearTimeout(lockTimer);
@@ -3923,12 +3938,14 @@ const HomeScrollSnap = (() => {
 
   function onTouchMove(e) {
     if (!DESKTOP_MQ.matches || !e.touches.length) return;
+    if (settingsDialogOpen()) return;
     touchLastY = e.touches[0].clientY;
     if (Math.abs(touchLastY - touchStartY) > TOUCH_SLOP_PX) touchMoved = true;
   }
 
   function onTouchEnd() {
     if (!touchMoved || !DESKTOP_MQ.matches) return;
+    if (settingsDialogOpen()) return;
     touchMoved = false;
     const top = snapTop();
     if (top === null || top <= 0) return;
@@ -3943,6 +3960,7 @@ const HomeScrollSnap = (() => {
   function onClick(e) {
     const cue = e.target && e.target.closest ? e.target.closest('.home-scroll-cue') : null;
     if (!cue || !DESKTOP_MQ.matches) return;
+    if (settingsDialogOpen()) return;
     const top = snapTop();
     if (top === null || top <= 0) return;
     e.preventDefault();

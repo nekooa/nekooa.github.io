@@ -931,6 +931,14 @@ html.no-blur.nav-entry.nav-sync .navbar {
   opacity: 1;
 }
 
+/* 弹窗打开时锁住背景滚动：面板内容不足一屏时，滚动手势会整段传给 body，
+   表现就是“在设置里滚动，后面的页面跟着动” */
+html.settings-open,
+html.settings-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .settings-panel {
   position: relative;
   width: calc(100% - 32px);
@@ -961,6 +969,8 @@ html.no-blur.nav-entry.nav-sync .navbar {
   align-items: center;
   justify-content: space-between;
   padding: 16px 24px;
+  margin-top: 12px;
+  margin-bottom: 12px;
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -3262,7 +3272,7 @@ html.no-blur.nav-entry.nav-sync .navbar {
    每条规则都把 hover 时的声明还原成静止态，保留 :active 作为按压反馈。
 ========================= */
 @media (max-width: 768px), (hover: none) {
-  .sidebar a:hover,
+  /* 链接（a）保留 hover：文字链的悬停只是变色，不会留下“被选中”的残留感 */
   .close-button:hover,
   .list-item:hover,
   .button:hover,
@@ -3349,6 +3359,16 @@ html.no-blur.nav-entry.nav-sync .navbar {
     background: transparent !important;
   }
 
+  /* 自定义下拉的选项：触屏上点完会一直留着悬停底色 */
+  .select-option:hover {
+    background: transparent !important;
+  }
+
+  /* 设置列表项自己带底色，要按同优先级还原，否则会被 1026 行那条盖掉 */
+  .settings-content > .list-item:hover {
+    background: var(--settings-item-bg) !important;
+  }
+
   /* chip 是填充态，触屏上不能还原成 transparent，否则点完像坏掉 */
   .tag-option:hover {
     background: var(--accent-soft) !important;
@@ -3383,10 +3403,6 @@ html.no-blur.nav-entry.nav-sync .navbar {
 
   .article-card .article-tag:hover {
     background: var(--profile-list-bg) !important;
-  }
-
-  .article-card .article-nav a:hover {
-    background: var(--card-bg) !important;
   }
 
   /* 图片查看器控件 */
@@ -5178,5 +5194,141 @@ button,
   .home-scroll-cue-arrow {
     animation: none;
     opacity: 0.85;
+  }
+}
+
+/* =========================
+   移动端：设置弹窗全屏
+   图标 + 两行文字 + 右侧控件在 390px 上会把说明挤成两行；
+   全屏后右侧控件有了稳定宽度，说明文字改到第二行整行显示。
+========================= */
+@media (max-width: 768px) {
+
+  .settings-dialog {
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .settings-panel {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    /* 全屏下不再缩放，改从底部推上来 */
+    transform: translateY(20px);
+  }
+
+  .settings-dialog.open .settings-panel {
+    transform: none;
+  }
+
+  /* 全屏后底部「完成」就是关闭入口，右上角的叉只会挤标题 */
+  .settings-header .close-button {
+    display: none;
+  }
+
+  /* 全屏后标题栏要能“压住”下面一长串设置项，57px 太薄，上下各加一档 */
+  .settings-header {
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 20px 16px;
+  }
+
+  .settings-content {
+    padding: 2px 12px 8px;
+  }
+
+  .settings-footer-actions {
+    padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  .settings-footer-actions .button {
+    flex: 1;
+  }
+
+  /* 行内排版：图标 | 标题 …… 控件 / 说明整行铺开，
+     标题不再被控件和说明三面夹攻 */
+  .settings-content > .list-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon label control"
+      ". support support";
+    align-items: center;
+    column-gap: 12px;
+    /* 标题与说明两行之间要留出呼吸感，贴太紧会读成同一块 */
+    row-gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .settings-content > .list-item > .settings-item-icon {
+    grid-area: icon;
+  }
+
+  /* 包裹 label / supporting 的 span 让它们的子元素直接参与网格 */
+  .settings-content > .list-item > span:nth-child(2):not(.item-label) {
+    display: contents;
+  }
+
+  .settings-content > .list-item .item-label {
+    grid-area: label;
+  }
+
+  .settings-content > .list-item .item-supporting {
+    grid-area: support;
+    margin-top: 0;
+  }
+
+  .settings-content > .list-item > .select-wrap,
+  .settings-content > .list-item > .switch,
+  .settings-content > .list-item > .theme-color-options {
+    grid-area: control;
+    justify-self: end;
+  }
+
+  /* 右侧控件缩到和 24px 图标、16px 标题同一量级，
+     不然 120×40 的药丸比左边一整块还重，看着就偏 */
+  .settings-content > .list-item .select-field {
+    width: 96px;
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: var(--text-xs);
+    line-height: 18px;
+  }
+
+  .settings-content > .list-item .select-chevron {
+    width: 14px;
+    height: 14px;
+  }
+
+  .settings-content > .list-item > .switch {
+    width: 42px;
+    height: 26px;
+  }
+
+  .settings-content > .list-item > .switch .slider::before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .settings-content > .list-item > .switch input:checked+.slider::before {
+    transform: translateX(16px);
+  }
+
+  .settings-content > .list-item > .theme-color-options {
+    gap: 12px;
+  }
+
+  /* 圆点默认是 content-box，2px 透明边框还会把视觉直径扩到 32px */
+  .settings-content > .list-item .theme-color-btn {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* 触控命中区跟着缩，但仍是 40px */
+  .settings-content > .list-item .theme-color-btn::after {
+    inset: -6px;
   }
 }
