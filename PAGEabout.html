@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>关于 | ねねねこ</title>
   <meta name="description" content="关于这个站点和它的作者：holo-world，00 后 ACGN 爱好者；「ねねねこ」是一个纯 HTML/CSS/JS 手写、没有使用任何框架的个人博客。">
@@ -22,11 +22,10 @@
   <meta name="twitter:description" content="关于这个站点和它的作者：holo-world，00 后 ACGN 爱好者；「ねねねこ」是一个纯 HTML/CSS/JS 手写、没有使用任何框架的个人博客。">
   <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
-  <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
+  <!-- 第三方域名提前建连：图片走 a1.boltp.com -->
   <link rel="preconnect" href="https://a1.boltp.com">
-  <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=778060fc7d">
+  <link rel="stylesheet" href="styles/bundle.css?v=63375ed8a1">
 </head>
 
 <body>
@@ -128,9 +127,9 @@
 
   <!-- 内容区域 -->
   <div class="content about-page" role="main">
-    <section class="content-card about-hero" aria-labelledby="about-name">
+    <section class="content-card about-hero" aria-labelledby="about-name" style="margin-top: 30px !important;">
       <div class="about-hero-avatar">
-        <img src="https://a1.boltp.com/2026/08/04/6a71788b42ffe.jpg" alt="holo-world 的头像">
+        <img src="https://a1.boltp.com/2026/11/15/6af9094d77cd0.jpg" alt="holo-world 的头像">
       </div>
       <div class="about-hero-main">
         <h1 id="about-name">holo-world</h1>
@@ -145,40 +144,40 @@
         </ul>
         <div class="about-hero-links">
           <ul class="about-a">
-            <a href="https://github.com/nekooa" class="li-a" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/nekooa" class="li-a" target="_blank" rel="noopener noreferrer"><span class="press-inner">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2a4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6c-.6.6-.6 1.2-.5 2V21">
                 </path>
               </svg>&nbsp;Github
-            </a>
-            <a href="https://t.me/hello800767" class="li-a" target="_blank" rel="noopener noreferrer">
+            </span></a>
+            <a href="https://t.me/hello800767" class="li-a" target="_blank" rel="noopener noreferrer"><span class="press-inner">
               <svg viewBox="0 0 384 384" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
                 <path d="m236.121094 113.414062-137.496094 45.832032c-11.3125 3.769531-18.625 13.921875-18.625 25.851562 0 11.925782 7.3125 22.070313 18.632812 25.847656l55.824219 18.605469 18.605469 55.832031c3.769531 11.304688 13.914062 18.617188 25.839844 18.617188 11.929687 0 22.074218-7.3125 25.851562-18.632812l45.832032-137.496094c3.277343-9.847656.757812-20.527344-6.585938-27.871094s-18.039062-9.878906-27.878906-6.585938zm-37.21875 148.304688-19.160156-57.472656-57.46875-19.15625 114.933593-38.3125zm0 0" />
                 <path d="m192 0c-105.871094 0-192 86.128906-192 192s86.128906 192 192 192 192-86.128906 192-192-86.128906-192-192-192zm0 352c-88.222656 0-160-71.777344-160-160s71.777344-160 160-160 160 71.777344 160 160-71.777344 160-160 160zm0 0" />
               </svg>&nbsp;Telegram
-            </a>
+            </span></a>
             <a href="mailto:sagiriworld@gmail.com" class="li-a" title="sagiriworld@gmail.com"
-              aria-label="Gmail：sagiriworld@gmail.com">
+              aria-label="Gmail：sagiriworld@gmail.com"><span class="press-inner">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor"
                   stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></rect>
                 <path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-linecap="round"
                   stroke-linejoin="round" stroke-width="2"></path>
               </svg>&nbsp;Gmail
-            </a>
-            <a href="https://space.bilibili.com/1287762605" class="li-a" target="_blank" rel="noopener noreferrer">
+            </span></a>
+            <a href="https://space.bilibili.com/1287762605" class="li-a" target="_blank" rel="noopener noreferrer"><span class="press-inner">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zm5-7l2 3m6-3l-2 3m-5 7v-2m6 0v2">
                 </path>
               </svg>&nbsp;bilibili
-            </a>
-            <a href="https://osu.ppy.sh/users/40676614" class="li-a" target="_blank" rel="noopener noreferrer">
+            </span></a>
+            <a href="https://osu.ppy.sh/users/40676614" class="li-a" target="_blank" rel="noopener noreferrer"><span class="press-inner">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
                 <path d="M7.698 10.362c-.1855-.2184-.4189-.3905-.7002-.5162-.2813-.1257-.6104-.1885-.9874-.1885s-.7046.0628-.9829.1885-.5088.2978-.6912.5162c-.1827.2185-.3203.4773-.413.7765-.0928.2993-.1391.6194-.1391.9605 0 .3412.0463.6584.1391.9516.0927.2933.2303.5491.413.7675.1824.2185.4129.3891.6912.5116.2783.1226.6059.1841.9829.1841s.7061-.0615.9875-.1841c.2813-.1226.5146-.2931.7002-.5116.1855-.2184.3231-.4742.413-.7675.0897-.2931.1346-.6104.1346-.9516 0-.3411-.0449-.6612-.1346-.9605-.0899-.2992-.2276-.558-.4131-.7765zm-.965 2.8096c-.1467.2484-.3875.3725-.7227.3725-.3291 0-.567-.1241-.7136-.3725-.1467-.2483-.2199-.6059-.2199-1.0727s.0732-.8243.2199-1.0727c.1466-.2482.3844-.3725.7136-.3725.3352 0 .5759.1243.7227.3725.1466.2484.2199.6059.2199 1.0727.0001.4668-.0733.8245-.2199 1.0727zm11.8894-.8303-.0898-4.3896a4.5409 4.5409 0 0 1 .6912-.0539c.2334 0 .4668.0179.7002.0539l-.0898 4.3896c-.2096.0359-.41.0538-.6015.0538a3.4957 3.4957 0 0 1-.6103-.0538zm1.3196 1.4003c0 .2215-.0179.443-.0538.6643a4.2055 4.2055 0 0 1-.6553.0538 4.1414 4.1414 0 0 1-.6642-.0538 4.0882 4.0882 0 0 1-.0539-.6553c0-.2154.018-.4367.0539-.6643a4.0876 4.0876 0 0 1 .6552-.0538c.2155 0 .4368.018.6643.0538.0359.2276.0538.446.0538.6553zm-3.2226-4.0305c.2095 0 .422.018.6373.0539v4.4614c-.1916.0659-.4443.1302-.7585.193-.3141.0629-.6418.0943-.9829.0943-.3052 0-.5985-.024-.8798-.0718-.2813-.0479-.5282-.1495-.7405-.3052-.2125-.1555-.3815-.3829-.5072-.6823-.1257-.2991-.1885-.697-.1885-1.1938V9.765a3.8725 3.8725 0 0 1 .6373-.0539c.2094 0 .4219.018.6373.0539v2.4596c0 .2455.0194.4474.0584.6059.0388.1586.0988.2843.1795.377a.6606.6606 0 0 0 .3007.1974c.1197.0391.2603.0584.4219.0584.2214 0 .407-.0209.5566-.0628V9.765a3.8218 3.8218 0 0 1 .6284-.0539zm-4.3625 2.6841c.0538.1497.0808.3321.0808.5476 0 .2215-.0464.428-.1392.6194-.0928.1916-.2274.3577-.4039.4982-.1766.1407-.3905.2514-.6418.3322-.2514.0808-.5356.1212-.8528.1212a5.2984 5.2984 0 0 1-.395-.0135 3.1226 3.1226 0 0 1-.3456-.0448 4.0482 4.0482 0 0 1-.3277-.0763 3.9336 3.9336 0 0 1-.35-.1166 2.5768 2.5768 0 0 1 .0852-.4893 3.0737 3.0737 0 0 1 .1751-.4802c.1975.0779.3844.1362.561.1751.1765.039.3605.0584.5521.0584.0838 0 .175-.0075.2738-.0225a.9945.9945 0 0 0 .2737-.0808.6467.6467 0 0 0 .2109-.1526c.0569-.0628.0853-.145.0853-.2469 0-.1436-.0434-.2469-.1302-.3097-.0868-.0628-.208-.1181-.3636-.1661l-.5565-.1616c-.3352-.0956-.5969-.2379-.7855-.4263-.1885-.1886-.2827-.4713-.2827-.8484 0-.4547.163-.8108.4892-1.0682.3261-.2573.7705-.386 1.333-.386.2334 0 .4638.0211.6913.0629.2273.0419.4578.1048.6912.1885-.012.1557-.0419.3173-.0897.4847-.048.1676-.1048.3142-.1706.4398a3.58 3.58 0 0 0-.4757-.1571 2.18 2.18 0 0 0-.5477-.0673c-.2034 0-.3621.0314-.4758.0943-.1137.0629-.1705.1631-.1705.3007 0 .1317.0403.2244.1211.2783.0809.0538.1959.1048.3456.1526l.5117.1526c.1675.048.3187.1063.4533.1751.1347.0688.2498.1541.3456.2558.0958.1016.1707.2272.2246.3768zM12 0C5.3726 0 0 5.3726 0 12.0001 0 18.6273 5.3726 24 12 24c6.6275 0 12-5.3727 12-11.9999C24 5.3726 18.6275 0 12 0zm0 22.8c-5.9647 0-10.8-4.8354-10.8-10.7999C1.2 6.0353 6.0353 1.2 12 1.2s10.8 4.8353 10.8 10.8001C22.8 17.9646 17.9647 22.8 12 22.8z"/>
               </svg>&nbsp;osu!
-            </a>
+            </span></a>
           </ul>
         </div>
       </div>
@@ -198,8 +197,8 @@
         <span class="about-stat-label">个项目</span>
       </div>
       <div class="about-stat">
-        <span class="about-stat-value">2026</span>
-        <span class="about-stat-label">建站年份</span>
+        <span class="about-stat-value" data-since="2026-03-28T14:34:05Z">258 天</span>
+        <span class="about-stat-label">本站已运行</span>
       </div>
     </section>
 
@@ -386,7 +385,7 @@
   </div>
 
   <!-- JS脚本 -->
-  <script defer src="js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="js/script.min.js?v=27e0317514"></script>
   <script defer src="js/viewer.js?v=0915250c13"></script>
   <script defer src="./xf-MusicPlayer.min.js?v=c676549f76"></script>
 

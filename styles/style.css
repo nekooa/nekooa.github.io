@@ -100,6 +100,7 @@
   --nav-time-bg: rgba(195, 232, 255, 0.6);
   --nav-time-color: var(--color-text);
   --navbar-mask: linear-gradient(to bottom, rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0));
+  --navbar-bg-scrolled: color-mix(in srgb, var(--color-bg) 82%, transparent);
 
   /* 头图覆盖层 */
   --header-overlay-bg: rgba(255, 255, 255, 0.5);
@@ -116,8 +117,6 @@
   /* 日历 */
   --calendar-bg: var(--surface-container-high);
 
-  /* 一言出处 */
-  --hitokoto-from-color: #555555;
 
   /* 下拉选择框 */
   --select-border: rgba(0, 0, 0, 0.2);
@@ -299,7 +298,6 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
     --close-btn-hover-bg: rgba(255, 255, 255, 0.08);
     --dialog-overlay-bg: rgba(0, 0, 0, 0.4);
 
-    --hitokoto-from-color: #c9c9c9;
     --select-border: rgba(255, 255, 255, 0.2);
   }
 }
@@ -349,7 +347,6 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
   --close-btn-hover-bg: rgba(255, 255, 255, 0.08);
   --dialog-overlay-bg: rgba(0, 0, 0, 0.4);
 
-  --hitokoto-from-color: #c9c9c9;
   --select-border: rgba(255, 255, 255, 0.2);
 }
 
@@ -401,7 +398,6 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
   --close-btn-hover-bg: rgba(0, 0, 0, 0.05);
   --dialog-overlay-bg: rgba(0, 0, 0, 0.4);
 
-  --hitokoto-from-color: #555555;
   --select-border: rgba(0, 0, 0, 0.2);
 }
 
@@ -551,6 +547,51 @@ button,
   backdrop-filter: var(--navbar-backdrop);
   -webkit-backdrop-filter: var(--navbar-backdrop);
   mask-image: var(--navbar-mask);
+  transition: background-color 0.3s ease, backdrop-filter 0.3s ease,
+    -webkit-backdrop-filter 0.3s ease;
+}
+
+/* 五个入口页（首页 / 关于 / 文章 / 项目 / 影音）：
+   下方只有头图、没有其它元素压到 navbar 底下时保持透明；
+   一旦有内容滚到 navbar 下方就渐显背景色，滚回再渐隐。
+   .nav-entry 由 js/script.js 的 NavbarScroll 按路径加上，
+   文章 / 影音详情页等非入口页不受影响。 */
+html.nav-entry .navbar {
+  background: transparent;
+  /* blur(0) 而不是 none：过渡可插值，渐显时模糊一起长出来，看上去没有跳变 */
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+}
+
+html.nav-entry .navbar.is-scrolled {
+  background: var(--navbar-bg-scrolled);
+  backdrop-filter: var(--navbar-backdrop);
+  -webkit-backdrop-filter: var(--navbar-backdrop);
+}
+
+/* 低性能模式（html.no-blur）下同样保持顶部透明，滚到内容再出底色 */
+html.no-blur.nav-entry .navbar {
+  background: transparent !important;
+}
+
+html.no-blur.nav-entry .navbar.is-scrolled {
+  background: var(--color-bg) !important;
+}
+
+/* 首页（桌面端）：渐显改为与分段滚动同步
+   --navbar-scroll 由 js/script.js 每帧写入 0~1（当前位置 / 吸附点），
+   底色与模糊都按它线性长出来，不再有阈值开关，
+   所以吸附动画来回走时也不会闪。 */
+html.nav-entry.nav-sync .navbar,
+html.nav-entry.nav-sync .navbar.is-scrolled {
+  background: color-mix(in srgb, var(--color-bg) calc(var(--navbar-scroll, 0) * 82%), transparent);
+  backdrop-filter: blur(calc(var(--navbar-scroll, 0) * 10px));
+  -webkit-backdrop-filter: blur(calc(var(--navbar-scroll, 0) * 10px));
+  transition: none;
+}
+
+html.no-blur.nav-entry.nav-sync .navbar {
+  background: color-mix(in srgb, var(--color-bg) calc(var(--navbar-scroll, 0) * 100%), transparent) !important;
 }
 
 .nav-time {
@@ -689,11 +730,11 @@ button,
   background: color-mix(in srgb, var(--accent) 36%, transparent);
   pointer-events: none;
   transform: scale(0.25);
-  opacity: 0.8;
+  opacity: 0.4;
   transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s linear;
   will-change: transform, opacity;
-    /* 边缘柔化：60% 处开始羽化，到边缘完全透明 */
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+    /* 边缘柔化：50% 处开始羽化 */
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 50%, transparent 100%);
   mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
 }
 
@@ -710,7 +751,7 @@ button,
 /* 按住时扩散到最大并保持，松开后由 JS 加 .is-releasing 渐隐 */
 .ripple.is-active {
   transform: scale(2.5);
-  opacity: 1;
+  opacity: 0.4;
 }
 
 .ripple.is-releasing {
@@ -857,111 +898,6 @@ button,
 }
 
 /* =========================
-   一言
-========================= */
-.hitokoto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 11;
-  width: auto;
-  min-width: 300px;
-  max-width: 90%;
-  text-align: center;
-  background: none;
-  margin: 0;
-}
-
-.hitokoto .hitokoto-content .a {
-  color: var(--color-text);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.hitokoto #hitokoto_text {
-  font-size: var(--text-headline);
-  align-self: flex-start;
-}
-
-.hitokoto .hitokoto-from {
-  align-self: flex-end;
-  margin-top: 6px;
-  color: var(--hitokoto-from-color);
-  font-size: var(--text-body);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-#hitokoto_text {
-  display: inline-block;
-  transform-origin: center;
-  transition:
-    transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    opacity 0.4s ease;
-}
-
-#hitokoto_from {
-  display: inline-block;
-  transition:
-    transform 0.4s ease 0.4s,
-    opacity 0.3s ease 0.4s;
-}
-
-#hitokoto_text.loading,
-#hitokoto_from.loading {
-  opacity: 0;
-}
-
-#hitokoto_text.loading {
-  transform: scaleX(0.7);
-}
-
-#hitokoto_from.loading {
-  transform: translateY(-10px);
-}
-
-#hitokoto_text:not(.loading) {
-  transform: scaleX(1);
-  opacity: 1;
-}
-
-#hitokoto_from:not(.loading) {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-@keyframes heroTextIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -40%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%);
-  }
-}
-
-@keyframes heroTextOut {
-  from {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.8);
-  }
-}
-
-.header-container.fade-in .hitokoto {
-  animation: heroTextIn 0.5s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-fill-mode: backwards;
-}
-
-/* =========================
     设置弹窗
 ========================= */
 .settings-dialog {
@@ -1001,7 +937,7 @@ button,
   max-width: 560px;
   max-height: 80vh;
   margin: 0 auto;
-  background: var(--surface-container-high);
+  background: var(--color-bg);
   border-radius: 26px;
   box-shadow: var(--elevation-3);
   transform: scale(0.9);
@@ -1025,7 +961,6 @@ button,
   align-items: center;
   justify-content: space-between;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--outline-variant);
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -1062,12 +997,42 @@ button,
 }
 
 .settings-content {
-  padding: 8px 0;
+  /* 项底色：在高容器色与面板底色之间取中性值，和面板的对比柔和一些 */
+  --settings-item-bg: color-mix(in srgb, var(--surface-container-high) 45%, var(--color-bg) 55%);
+  /* 左右 16px：列表项不顶到面板边缘；上下 10px 不贴头尾 */
+  padding: 10px 16px;
   overflow-y: auto;
   overflow-x: hidden;
   flex: 1;
   box-sizing: border-box;
   width: 100%;
+  /* 项与项之间留一点空隙，每项是一个独立的小块 */
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* 设置列表项：每项自带一块比 --surface-container-high 略暗的底，5px 小圆角；
+   首项上沿、末项下沿放大到 16px，和面板 26px 的大圆角呼应。
+   hover 加深一格（带 !important 是为了压过 .theme-picker-item:hover 与
+   触屏端的 background: transparent !important，否则悬停时会闪成半透明） */
+.settings-content > .list-item {
+  /* flex: 0 0 auto：内容超高需要滚动时，各项保持原高度不被压缩 */
+  flex: 0 0 auto;
+  background: var(--settings-item-bg);
+  border-radius: 5px;
+}
+
+.settings-content > .list-item:hover {
+  background: color-mix(in srgb, var(--settings-item-bg) 94%, var(--color-text) 6%) !important;
+}
+
+.settings-content > .list-item:first-child {
+  border-radius: 16px 16px 5px 5px;
+}
+
+.settings-content > .list-item:last-child {
+  border-radius: 5px 5px 16px 16px;
 }
 
 .list-item {
@@ -1116,6 +1081,23 @@ button,
 
 .list-item .switch {
   flex-shrink: 0;
+}
+
+/* 设置行左侧图标：跟随文字色再压到 62%，免得和标题抢眼 */
+.settings-item-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text);
+  opacity: 0.62;
+}
+
+/* 图标插到行首后，后面那块文字不再满足 .list-item>span:first-child，
+   这里把它的弹性宽度补回来（只作用于设置面板） */
+.settings-content > .list-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
 }
 
 .switch {
@@ -1167,7 +1149,6 @@ button,
 
 .settings-footer-actions {
   padding: 16px 24px;
-  border-top: 1px solid var(--outline-variant);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -1188,7 +1169,11 @@ button,
   background: transparent;
   color: var(--accent-text, var(--accent));
   cursor: pointer;
-  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+  /* 圆角：按下与松开共用一条 0.34s cubic-bezier(0.4,0,0.2,1) 缓起缓落曲线。
+     之前用的是 0.2s cubic-bezier(0.2,0,0,1)，前 2 帧就走完 60%，
+     10px→100px 的大跳看上去就是硬切；换成起步缓、落地稳的这条。 */
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.34s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
 }
 
@@ -1224,7 +1209,10 @@ button,
   transform: none;
   pointer-events: none;
   z-index: -1;
-  transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
+  /* 状态层的圆角是 inherit 来的：父元素圆角一变，它也得跟着同一条曲线走，
+     否则按下瞬间它会先跳成 10px，在父元素还没收到位的圆角外露出白色直角 */
+  transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.34s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 注意：`.button:hover` 定义在 `.button.filled` 之后且同优先级，
@@ -1242,6 +1230,8 @@ button,
    状态层超过 16% 时白字对比度就会跌破 4.5:1，所以 16% 是天花板。 */
 .button.filled:active::after {
   opacity: 0.16;
+  transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .settings-button {
@@ -1532,7 +1522,9 @@ button,
   padding: 6px 10px;
   border-radius: 10px;
   background: var(--li-a-bg);
-  transition: background 0.2s ease;
+  /* 按下时收到 10px、松开时弹回，两条曲线分则在 :active 与本条里 */
+  transition: background 0.2s ease,
+              border-radius 0.34s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .li-a:hover {
@@ -1545,9 +1537,7 @@ button,
 }
 
 /* =========================
-   关于页 / About（Material 3）
-   形状按 M3 shape scale：28 (extra-large) / 16 (large) / 12 (medium) / full；
-   间距统一走 8dp 网格。
+   关于页 / About
 ========================= */
 .content.about-page {
   gap: 24px !important;
@@ -1565,14 +1555,15 @@ button,
 /* —— 顶部个人卡 —— */
 .about-hero {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 136px minmax(0, 1fr);
   align-items: start;
-  gap: 28px;
+  gap: 24px;
   max-width: 1100px;
   margin: 0 auto;
+
   padding: 32px;
   border-radius: 28px;
-  overflow: hidden;
+  overflow: visible;
   background: var(--surface-container-low);
 }
 
@@ -1583,8 +1574,9 @@ button,
 }
 
 .about-hero-avatar {
-  width: 112px;
-  height: 112px;
+  width: 136px;
+  height: 136px;
+  margin-top: -60px;
   padding: 4px;
   border-radius: 50%;
   background: var(--profile-list-bg);
@@ -1629,6 +1621,12 @@ button,
   line-height: 1.85;
 }
 
+/* 项目页的 .project-hero 也叫 .about-hero，但它没有凸出的头像，
+   所以这类“让位”规则必须排除它，否则简介会铺到图标下面 */
+.about-hero:not(.project-hero):not(.home-hero) .about-bio {
+  padding-top: 12px;
+}
+
 .about-hero-tags {
   justify-content: flex-start;
   margin: 0 0 20px;
@@ -1651,6 +1649,13 @@ button,
 .about-hero-actions .button {
   /* 垂直居中交给 .button 的 inline-flex，这里不再覆盖 display */
   text-decoration: none;
+}
+
+/* 头像上移后不再占着左侧一列：简介、标签、链接回落到卡片左边距 */
+.about-hero:not(.project-hero):not(.home-hero) .about-bio,
+.about-hero:not(.project-hero):not(.home-hero) .about-hero-tags,
+.about-hero:not(.project-hero):not(.home-hero) .about-hero-links {
+  margin-left: -160px;
 }
 
 .about-hero-links {
@@ -1677,9 +1682,24 @@ button,
 .about-hero .li-a {
   height: 40px;
   padding: 0 14px;
-  border-radius: 999px;
+  /* 20px = 40px 高度的一半，画出来与 999px 完全一样的镰头胶囊。
+     原本写 999px：浏览器会把超过短边一半的圆角按比例压缩，实际绘制的
+     一直是 20px，而过渡插值的是计算值，于是 999→20 那一整段里画面根本不变，
+     只在最后 1% 才从 20 跌到 10，看上去就是先一顿再猛地一收。 */
+  border-radius: 20px;
   gap: 6px;
   font-size: var(--text-sm);
+}
+
+/* 按下（:active）：胶囊外层按首页分段按钮同一套缓动在 0.2s 内收成 10px，
+   松开沿同一曲线恢复。只改圆角，不动底色 / 尺寸 / 布局；
+   移动端断点只调高度与内边距，同样吃到这条。 */
+.about-hero .li-a:active {
+  border-radius: 10px;
+  /* 按下：极陡起步曲线 + -0.02s 负延迟，第一帧就已开始收圆，与 ripple 同帧；
+     松开回落到基础态的 0.34s 缓起曲线（无延迟） */
+  transition: background 0.2s ease,
+              border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 /* —— 数据 —— */
@@ -1687,6 +1707,7 @@ button,
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  margin-bottom: 80px;
 }
 
 .about-stat {
@@ -1696,6 +1717,16 @@ button,
   padding: 18px 20px;
   border-radius: 16px;
   background: var(--surface-container-low);
+  /* 统计块不是可点击目标，选中文字会误触，直接禁选；同时保留按下缩小的手感 */
+  -webkit-user-select: none;
+  user-select: none;
+  scale: 1;
+  transition: scale 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.about-stat:active {
+  scale: 0.96;
+  transition: scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .about-stat-value {
@@ -1711,6 +1742,14 @@ button,
   font-size: var(--text-2xs);
   letter-spacing: 0.04em;
   color: var(--on-surface-variant);
+}
+
+/* 小屏（<=768px）统计区只留「篇文章」「个项目」两项，
+   其余项由 HTML 上的 .about-stat--desktop-only 控制，只在桌面端显示 */
+@media (max-width: 768px) {
+  .about-stat--desktop-only {
+    display: none;
+  }
 }
 
 /* —— 内容卡片网格 —— */
@@ -1945,14 +1984,21 @@ button,
 /* —— 响应式（M3 window size classes：compact / medium） —— */
 @media (max-width: 840px) {
   .about-hero {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 120px minmax(0, 1fr);
     gap: 20px;
     padding: 26px;
   }
 
   .about-hero-avatar {
-    width: 96px;
-    height: 96px;
+    width: 120px;
+    height: 120px;
+    margin-top: -46px;
+  }
+
+  .about-hero:not(.project-hero):not(.home-hero) .about-bio,
+  .about-hero:not(.project-hero):not(.home-hero) .about-hero-tags,
+  .about-hero:not(.project-hero):not(.home-hero) .about-hero-links {
+    margin-left: -140px;
   }
 
   .about-stats {
@@ -1972,13 +2018,17 @@ button,
 
 @media (max-width: 600px) {
   .about-hero {
-    grid-template-columns: 1fr;
+    /* 移动端也让头像与昵称并排 */
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
     padding: 22px;
   }
 
   .about-hero .li-a {
     height: 36px;
     padding: 0 10px;
+    /* 同样取高度的一半，保持镰头，且插值走的是看得见的区间 */
+    border-radius: 18px;
     font-size: var(--text-xs);
     gap: 4px;
   }
@@ -1988,8 +2038,15 @@ button,
   }
 
   .about-hero-avatar {
-    width: 88px;
-    height: 88px;
+    width: 104px;
+    height: 104px;
+    margin-top: -36px;
+  }
+
+  .about-hero:not(.project-hero):not(.home-hero) .about-bio,
+  .about-hero:not(.project-hero):not(.home-hero) .about-hero-tags,
+  .about-hero:not(.project-hero):not(.home-hero) .about-hero-links {
+    margin-left: -120px;
   }
 
   .about-hero h1 {
@@ -2029,12 +2086,33 @@ button,
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: var(--transition);
+  /* scale 是独立的变换属性，不会覆盖卡片自身的 transform（如 hover 位移） */
+  scale: 1;
+  transition: var(--transition), scale 0.34s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
 }
 
 .card:hover {
   background: var(--sidebar-a);
+}
+
+/* 按下：轻微缩小 0.975，与圆形按钮同一套按下曲线 */
+.card:active {
+  scale: 0.975;
+  transition: var(--transition), scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
+}
+
+/* 卡片多半同时带 .fade-in，而 .fade-in 用 !important 重写了 transition，
+   会把上面的 scale 过渡整个盖掉（圆角不变、缩小瞬变）。
+   这里用更高特异性的同类规则把 scale 补回去，且只作用于卡片。 */
+.card.fade-in {
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.3s ease,
+    scale 0.34s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.card.fade-in:active {
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.3s ease,
+    scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s !important;
 }
 
 .card-title {
@@ -2143,30 +2221,53 @@ button,
   background: transparent;
 }
 
-.scroll-item {
+/* 外层槽位承担宽度与滚动捕捉：滚动捕捉区域是按元素变换后的边框盒算的，
+   如果直接缩卡片自身，容器会重新对位、看上去自己滚了一小段。
+   把尺寸和 snap 交给不缩的槽位，卡片只负责视觉缩小，容器完全不受影响。 */
+.scroll-slot {
   flex: 0 0 auto;
   width: 280px;
   min-height: 220px;
   scroll-snap-align: start;
+  display: flex;
+}
+
+.scroll-slot > .scroll-item {
+  width: 100%;
+}
+
+.scroll-item {
+  min-height: 220px;
   text-decoration: none;
   color: var(--color-text);
   background: var(--surface-container-low);
   border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+  /* 悬停底色改用 inset 阴影叠在原底色之上：底色始终是不透明的 surface-container-low */
+  box-shadow: inset 0 0 0 999px transparent;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease,
+    scale 0.34s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
+  scale: 1;
 }
 
 .scroll-item:hover {
-  background: var(--sidebar-a);
+  box-shadow: inset 0 0 0 999px var(--sidebar-a);
+}
+
+/* 按下时只缩卡片本体，槽位尺寸不变，滚动捕捉位置也不变 */
+.scroll-item:active {
+  scale: 0.96;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease,
+    scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .scroll-item-img {
   width: 100%;
   height: 160px;
   overflow: hidden;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
 }
 
 .scroll-item-img img {
@@ -2196,7 +2297,7 @@ button,
 
 /* 移动端卡片尺寸 */
 @media (max-width: 768px) {
-  .scroll-item {
+  .scroll-slot {
     width: 240px;
   }
 
@@ -2233,10 +2334,6 @@ button,
   opacity: 0;
   transform: translateY(15px);
   transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.header-container.hero-out .hitokoto {
-  animation: heroTextOut 0.4s ease forwards;
 }
 
 .home-header {
@@ -2276,7 +2373,7 @@ button,
   will-change: opacity;
 }
 
-.header-container>*:not(.header-overlay):not(.home-header):not(.hitokoto):not(.header-fade) {
+.header-container>*:not(.header-overlay):not(.home-header):not(.header-fade) {
   position: relative;
   z-index: 2;
 }
@@ -2322,6 +2419,14 @@ button,
   border-radius: 16px;
   background: var(--surface-container-low);
   overflow: hidden;
+  /* 与卡片同款：按下整块缩到 0.96，松手 0.34s 缓起复原，不改变布局尺寸 */
+  scale: 1;
+  transition: scale 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.footer a:active {
+  scale: 0.96;
+  transition: scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .footer p {
@@ -2434,170 +2539,154 @@ button,
 }
 
 /* =========================
-    .ui-select (Chrome 135+)
+   自定义下拉（与 .tag-filter 同一套 JS 逻辑）
 ========================= */
-/* 禁用态（例如低性能模式锁住桌宠选项）：明确表现出"不可改"而非坏掉 */
-select.ui-select:disabled {
+.select-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* 触发框：外观沿用原来的 120px 圆角胶囊 */
+.select-field {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 120px;
+  padding: 10px 11px 10px 13px;
+  border: none;
+  border-radius: 20px;
+  background: var(--surface-container-high);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+/* hover / 展开 */
+.select-field:hover,
+.select-field[aria-expanded="true"] {
+  background: var(--sidebar-a);
+}
+
+/* 悬停整行时让行内下拉一起进入 hover 态：
+   否则行底变深、下拉还是原底色，两者只差一点点，看不出哪里是控件 */
+.settings-content > .list-item:hover .select-field {
+  background: var(--sidebar-a);
+}
+
+.select-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 禁用态（例如低性能模式锁住桌宠选项）：明确表现出“不可改”而非坏掉 */
+.select-field.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;
   filter: grayscale(1);
 }
 
-@supports (appearance: base-select) {
+.select-field-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .ui-select,
-  .ui-select::picker(select) {
-    appearance: base-select;
-  }
+.select-chevron {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.75;
+  transition: transform 0.2s ease;
+}
 
-  .ui-select {
-    line-height: 20px;
-    width: 120px;
-    padding: 9px 6px 9px 12px;
-    font-size: var(--text-sm);
-    font-family: system-ui;
-    color: var(--color-text);
-    background-color: var(--color-bg);
-    border: 1px solid var(--select-border);
-    border-radius: 20px;
-    cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
+.select-field[aria-expanded="true"] .select-chevron {
+  transform: rotate(180deg);
+}
 
-  .ui-select:hover {
-    border-color: var(--accent-text, var(--accent));
-  }
+/* 面板挂在 body 上：设置弹窗的 .settings-content 会裁切浮层 */
+.select-panel {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: calc(var(--z-settings) + 10);
+  min-width: 120px;
+  max-height: 306px;
+  /* 左右 0：选项直接贴到面板两侧，不再内缩；也不再画边框 */
+  padding: 6px 0;
+  border-radius: 8px;
+  background: var(--card-bg);
+  box-shadow: var(--elevation-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top center;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
 
-  .ui-select::picker-icon {
-    content: "";
-    display: block;
-    width: 20px;
-    height: 20px;
-    background-color: var(--color-svg);
-    mask: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
-    mask-size: 12px 8px;
-    -webkit-mask-size: 12px 8px;
-  }
+.select-panel.is-reverse {
+  transform: translateY(6px) scale(0.98);
+  transform-origin: bottom center;
+}
 
-  .ui-select:open {
-    border-color: var(--accent-text, var(--accent));
-    border-radius: 20px 20px 0 0;
-  }
+.select-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
 
-  .ui-select.reverse:open {
-    border-radius: 0 0 20px 20px;
-  }
+.select-option {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
 
-  .ui-select::picker(select) {
-    padding: 8px 0;
-    background: var(--color-bg);
-    border: 1px solid var(--accent);
-    border-top: none;
-    border-radius: 0 0 20px 20px;
-    box-shadow: var(--shadow);
-    max-height: 306px;
-    overflow: auto;
-    overscroll-behavior: none;
-    scrollbar-width: thin;
-    text-align: left;
-    top: calc(anchor(bottom) - 1px);
-    opacity: 0;
-    transform: scaleY(0.8);
-    transform-origin: top center;
-    transition: opacity 0.2s allow-discrete, transform 0.2s allow-discrete;
-  }
+.select-option:hover,
+.select-option:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
 
-  .ui-select.reverse::picker(select) {
-    top: auto;
-    bottom: calc(anchor(top) - 1px);
-    border-top: 1px solid var(--accent);
-    border-bottom: none;
-    border-radius: 20px 20px 0 0;
-    transform-origin: bottom center;
-  }
+/* 选中：只把文字点亮，右侧补一个对钩，不再整块填充 */
+.select-option.is-selected {
+  color: var(--accent-text, var(--accent));
+  font-weight: 500;
+}
 
-  .ui-select::picker(select):popover-open {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-
-  @starting-style {
-    .ui-select::picker(select):popover-open {
-      opacity: 0;
-      transform: scaleY(0.8);
-    }
-  }
-
-  .ui-select option {
-    display: block;
-    line-height: 20px;
-    padding: 9px 12px;
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    background-color: transparent;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: background-color 0.2s;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  .ui-select option:hover {
-    background-color: var(--accent-soft);
-  }
-
-  .ui-select option:checked {
-    background-color: var(--accent-soft);
-    color: var(--accent-text, var(--accent));
-    font-weight: 500;
-  }
-
-  .ui-select option:disabled {
-    opacity: 0.38;
-    background-color: transparent;
-    cursor: default;
-  }
-
-  .ui-select hr {
-    border: 0;
-    border-top: 1px solid var(--color-text);
-    opacity: 0.2;
-    margin: 0 12px;
-  }
-
-  .ui-select optgroup[label] {
-    font-size: 0;
-  }
-
-  .ui-select optgroup[label]::before {
-    content: attr(label);
-    display: block;
-    font-weight: 700;
-    padding: 6px 12px;
-    font-size: var(--text-sm);
-    margin-bottom: -1.2em;
-    color: var(--color-text);
-  }
-
-  .ui-select optgroup option {
-    text-indent: 0.5em;
-  }
-
-  .ui-select optgroup:not([label]):not(:first-child)::before {
-    content: '';
-    display: block;
-    padding: 6px 12px 0;
-    border-top: 1px solid var(--color-text);
-    opacity: 0.2;
-    margin-inline: 12px;
-  }
-
-  .ui-select option::checkmark {
-    display: none;
-  }
+.select-option.is-selected::after {
+  content: "";
+  /* 绝对定位在右侧，不把选项撑宽——面板宽度仍与触发框对齐 */
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m5%2013%204.5%204.5L19%207'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m5%2013%204.5%204.5L19%207'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
 }
 
 /* =========================
@@ -2971,24 +3060,29 @@ select.ui-select:disabled {
 
   .header-container {
     position: relative;
-    width: calc(100% - 30px);
+    z-index: 1;
+    width: 100%;
     max-width: 100%;
-    height: 150px !important;
-    margin-top: var(--navbar-height);
-    margin-left: auto;
-    margin-right: auto;
+    height: 33.333vh !important;
+    margin: 0;
     padding: 0;
+    border-radius: 0;
     box-sizing: border-box;
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent);
   }
 
   .header-overlay {
     height: 100% !important;
     margin: 0 !important;
+    border-radius: 0;
   }
 
-  .home-header {
+  .home-header,
+  .header-fade {
     height: 100%;
     width: 100% !important;
+    border-radius: 0;
   }
 
   .home-content {
@@ -2998,7 +3092,7 @@ select.ui-select:disabled {
     max-width: 100% !important;
     padding-left: 15px;
     padding-right: 15px;
-    overflow-x: hidden;
+    overflow-x: clip;
     box-sizing: border-box;
   }
 
@@ -3072,15 +3166,34 @@ select.ui-select:disabled {
 ========================= */
 @media (min-width: 769px) {
   .header-container {
-    width: calc(100% - var(--sidebar-width) - 40px);
-    max-width: 1100px;
-    margin-left: max(calc((100% + var(--sidebar-width) - 1100px) / 2),
-        calc(var(--sidebar-width) + 20px));
-    margin-right: auto;
-    margin-top: var(--navbar-height);
-    margin-bottom: 0;
-    position: relative;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    margin: 0;
     padding: 0 !important;
+    border-radius: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .home-header,
+  .header-fade {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .header-overlay {
+    background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  }
+
+  .home-content {
+    position: relative;
+    z-index: 1;
+    padding-top: calc(var(--navbar-height) + 20px);
+    padding-left: 48px;
+    padding-right: 48px;
   }
 
   .home-flex {
@@ -3176,6 +3289,7 @@ select.ui-select:disabled {
   .home-novel-card:hover,
   .home-video-card:hover {
     background: var(--surface-container-low) !important;
+    box-shadow: inset 0 0 0 999px transparent !important;
   }
 
   .calendar-nav button:hover {
@@ -3201,6 +3315,13 @@ select.ui-select:disabled {
     color: var(--on-accent) !important;
   }
 
+  /* 首页按钮组的非实心项（移动端只剩「关于」）：同样被上面的 transparent 清空，
+     还原成静止态的 9% 叠加色，点按后不会变成透明、不会透出卡片底色。 */
+  .home-hero .about-hero-actions .button:not(.filled):hover {
+    background: var(--surface-container-highest) !important;
+    background: color-mix(in srgb, var(--color-text) 9%, transparent) !important;
+  }
+
   /* 筛选组件：触屏上不保留 hover 状态 */
   .category-tab:hover {
     background: var(--card-bg) !important;
@@ -3211,9 +3332,16 @@ select.ui-select:disabled {
     color: var(--on-accent) !important;
   }
 
-  .tag-filter-field:hover:not([aria-expanded="true"]) {
-    border-color: var(--select-border) !important;
+  .tag-filter-field:hover:not([aria-expanded="true"]),
+  .select-field:hover:not([aria-expanded="true"]) {
+    background: var(--surface-container-high) !important;
   }
+
+  /* 触屏上悬停态会残留，下拉跟随整行变色也一并还原 */
+  .settings-content > .list-item:hover .select-field {
+    background: var(--surface-container-high) !important;
+  }
+
 
   .tag-chip-remove:hover,
   .tag-filter-clear:hover,
@@ -3498,6 +3626,13 @@ html.hide-lyric #xf-lyric {
    复用 About 页的 surface / section / chip / button 语汇；
    形状：28 (extra-large) / 24 / 16 / full，间距走 8dp 网格。
 ========================= */
+/* 项目页顶部卡沿用 About 页网格骨架，但图标列宽要跟 .project-hero-mark 走
+   （关于页头像现在是 136px，直接沿用会多出 24px 空白） */
+.project-hero {
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 28px;
+}
+
 .project-hero-mark {
   display: grid;
   place-items: center;
@@ -3567,6 +3702,46 @@ html.hide-lyric #xf-lyric {
 
 .project-actions .button {
   text-decoration: none;
+  /* 22px = 44px 高度的一半：与 100px 画出来一模一样，
+     但插值路径短了，按下时从 22px 收到 10px 全程都在变，不再前期空转 */
+  border-radius: 22px;
+}
+
+/* 按下（:active）：项目页的两种按钮（.button.filled 与普通 .button）
+   都从 100px 胶囊按首页分段按钮同一套缓动收到 10px，松开原路恢复。
+   只动圆角，不碰颜色、阴影与布局；.button.filled::after 用 border-radius: inherit，
+   状态层会跟着一起收，不会露出圆角外的填充。 */
+.project-actions .button:active {
+  border-radius: 10px;
+  /* 按下：起步极陡的 cubic-bezier(0.12,0.8,0.2,1) + 负延迟 -0.02s。
+     负延迟让按下后的第一帧就已经处在曲线中途，圆角与 ripple 同帧就开始变，
+     不会出现“ripple 已经出现、圆角还停在原值”的空帧；
+     松开则回落到基础态的 0.34s 缓起曲线（无延迟）。 */
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
+}
+
+/* 按下时内容轻微缩小，按钮本体尺寸不变：
+   .press-inner 是项目页 .button 与关于页 .li-a 内容的外层 span。
+   transform 不参与布局，所以按钮自身的宽高、圆角矩形与命中区都不动，
+   只有里面的图标/文字缩小一点，松开沿同一套缓动复原。
+   gap: inherit 是为了让 .li-a 里图标与文字的 6px（移动端 4px）间距保持不变。 */
+.press-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transform-origin: center;
+  transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 与圆角严格同步：曲线、时长、负延迟完全取同一组值，进度始终一致。
+   覆盖：项目页按钮、关于页图标链接、首页分段按钮、文章页分类标签 */
+.project-actions .button:active .press-inner,
+.about-hero .li-a:active .press-inner,
+.about-hero-actions .button:active .press-inner,
+.category-tabs .category-tab:active .press-inner {
+  transform: scale(0.88);
+  transition: transform 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 /* 版权说明：整行卡片，复用 About 的正文排版与代码框 */
@@ -3583,6 +3758,11 @@ html.hide-lyric #xf-lyric {
 }
 
 @media (max-width: 840px) {
+  .project-hero {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 20px;
+  }
+
   .project-hero-mark {
     width: 96px;
     height: 96px;
@@ -3609,6 +3789,12 @@ html.hide-lyric #xf-lyric {
 }
 
 @media (max-width: 600px) {
+  /* 窄屏图标与标题上下排列，不硬挤两列 */
+  .project-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
   .project-hero-mark {
     width: 88px;
     height: 88px;
@@ -3637,10 +3823,6 @@ html.hide-lyric #xf-lyric {
 
 /* =========================
    首页 / Home（Material 3）
-   与 about-page 共用同一套组件：content-card / about-hero / about-stats /
-   about-section-head / button / li-a，这里只补首页专属的排版与卡片。
-   形状：28 (extra-large) / 16 (large) / 12 (medium) / full；
-   间距走 8dp 网格（8 / 12 / 16 / 24 / 28 / 32）。
 ========================= */
 .home-content {
   display: block;
@@ -3650,9 +3832,21 @@ html.hide-lyric #xf-lyric {
   max-width: none;
 }
 
+@media (min-width: 769px) {
+  .home-content {
+    padding-top: calc(var(--navbar-height) + 20px);
+  }
+
+  .home-shell {
+    max-width: 820px;
+    /* 首屏由 .home-intro 自己撑满一屏，这里不再靠 45vh 下推 */
+    margin-top: 0 !important;
+  }
+}
+
 .home-shell {
   width: 100%;
-  max-width: 1100px;
+  max-width: 850px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3665,10 +3859,184 @@ html.hide-lyric #xf-lyric {
   min-width: 0;
 }
 
-/* —— 欢迎卡：主题色光晕，只用现有变量，不加新颜色 —— */
-/* 移动端 .content-card 有 width:94vw 的老规则，会把卡片撑出容器，这里收回 */
+/* —— 欢迎卡 —— */
 .home-hero {
   width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 20px;
+  row-gap: 20px;
+  align-items: start;
+  padding: 26px 26px 24px;
+  border-radius: 28px;
+  overflow: visible;
+  background: var(--surface-container-low);
+}
+
+.home-hero .about-hero-main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.home-hero .about-handle {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.78;
+}
+
+.home-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.85rem, 4.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home-hero .about-hero-tags {
+  margin: 0;
+  gap: 6px;
+}
+
+.home-hero .about-hero-tags li {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--text-2xs);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.home-hero .about-hero-avatar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  width: 136px;
+  height: 136px;
+  margin-top: -55px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.18));
+}
+
+/* —— 头像波浪遮罩：图片本身裁成波浪（首页 / 关于页共用） —— */
+.about-hero-avatar {
+  position: relative;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.18));
+  --wave-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M97%2050C97%2057.5%2089.5%2056.6%2086%2064.9C82.6%2073.2%2088.5%2078%2083.2%2083.2C78%2088.5%2073.2%2082.6%2064.9%2086C56.6%2089.5%2057.5%2097%2050%2097C42.5%2097%2043.4%2089.5%2035.1%2086C26.8%2082.6%2022.1%2088.5%2016.8%2083.2C11.5%2078%2017.4%2073.2%2014%2064.9C10.5%2056.6%203%2057.5%203%2050C3%2042.5%2010.5%2043.4%2014%2035.1C17.4%2026.8%2011.5%2022.1%2016.8%2016.8C22.1%2011.5%2026.8%2017.4%2035.1%2014C43.4%2010.5%2042.5%203%2050%203C57.5%203%2056.6%2010.5%2064.9%2014C73.2%2017.4%2078%2011.5%2083.2%2016.8C88.5%2022.1%2082.6%2026.8%2086%2035.1C89.5%2043.4%2097%2042.5%2097%2050Z%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* 图片波浪遮罩 */
+.about-hero-avatar img {
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+  -webkit-mask-image: var(--wave-mask);
+  mask-image: var(--wave-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.home-hero .about-hero-actions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid !important;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.home-hero .about-hero-actions .button {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+/* 分段按钮组：相接一侧更方，首尾两端外侧保持胶囊圆角。*/
+.home-hero .about-hero-actions .button:first-child {
+  border-radius: 23px 12px 12px 23px !important;
+}
+
+.home-hero .about-hero-actions .button:not(:first-child):not(:last-child) {
+  border-radius: 12px !important;
+}
+
+.home-hero .about-hero-actions .button:last-child {
+  border-radius: 12px 23px 23px 12px !important;
+}
+
+@media (max-width: 600px) {
+  .home-hero .about-hero-actions .button:first-child {
+    border-radius: 21px 12px 12px 21px !important;
+  }
+
+  .home-hero .about-hero-actions .button:last-child {
+    border-radius: 12px 21px 21px 12px !important;
+  }
+}
+
+/* 移动端按钮组只保留「看看文章」和「关于」 */
+@media (max-width: 768px) {
+  .home-hero .about-hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero .about-hero-actions .button:nth-child(2),
+  .home-hero .about-hero-actions .button:nth-child(3) {
+    display: none;
+  }
+}
+
+/* 按下（:active）：分段圆角平滑收抢成完整胶囊。
+   松开用 0.34s 缓起曲线（与其他按钮一致），按下用 0.22s 极陡起步 + 负延迟，
+   与内容缩小的 .press-inner 取同一组值，两者进度始终一致 */
+.home-hero .about-hero-actions .button {
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-hero .about-hero-actions .button:first-child:active,
+.home-hero .about-hero-actions .button:not(:first-child):not(:last-child):active,
+.home-hero .about-hero-actions .button:last-child:active {
+  border-radius: 23px !important;
+  transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
+}
+
+@media (max-width: 600px) {
+  .home-hero .about-hero-actions .button:first-child:active,
+  .home-hero .about-hero-actions .button:not(:first-child):not(:last-child):active,
+  .home-hero .about-hero-actions .button:last-child:active {
+    border-radius: 21px !important;
+    transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+              border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
+  }
+}
+
+.home-hero .about-hero-actions .button:not(.filled) {
+  background: var(--surface-container-highest);
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+  color: var(--color-text);
+}
+
+.home-hero .about-hero-actions .button:not(.filled):hover {
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
 }
 
 .home-hero .home-hero-updated {
@@ -3715,7 +4083,7 @@ html.hide-lyric #xf-lyric {
   height: 16px;
 }
 
-/* —— 最近更新：卡片补摘要与分类标签 —— */
+/* —— 最近更新：卡片摘要与分类标签 —— */
 .scroll-item-img {
   position: relative;
 }
@@ -3734,8 +4102,7 @@ html.hide-lyric #xf-lyric {
   font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.02em;
-  /* 用强调色实心块 + on-accent 文字：明暗两套主题都有足够对比度，
-     压在任意壁纸/封面上都能看清 */
+  /* 强调色实心块 + on-accent 文字 */
   color: var(--on-accent);
   background: var(--accent);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
@@ -3837,12 +4204,23 @@ html.hide-lyric #xf-lyric {
   background: var(--surface-container-low);
   border-radius: 16px;
   overflow: hidden;
-  transition: background 0.2s ease;
+  /* 同 .scroll-item：inset 阴影叠加层，底色保持不透明且可过渡 */
+  box-shadow: inset 0 0 0 999px transparent;
+  transition: background 0.2s ease, box-shadow 0.2s ease,
+    scale 0.34s cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-tap-highlight-color: transparent;
+  scale: 1;
 }
 
 .home-video-card:hover {
-  background: var(--sidebar-a);
+  box-shadow: inset 0 0 0 999px var(--sidebar-a);
+}
+
+/* 按下：小幅缩小，与圆形按钮同一套按下曲线 */
+.home-video-card:active {
+  scale: 0.96;
+  transition: background 0.2s ease, box-shadow 0.2s ease,
+    scale 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .home-video-cover {
@@ -3856,6 +4234,7 @@ html.hide-lyric #xf-lyric {
 .home-video-cover img {
   width: 100%;
   height: 100%;
+  border-radius: 16px;
   object-fit: cover;
   display: block;
   transition: transform 0.35s ease;
@@ -3920,11 +4299,24 @@ html.hide-lyric #xf-lyric {
 
 @media (max-width: 768px) {
   .home-content {
-    margin-top: 20px;
+    margin-top: 0;
+    position: relative;
+    z-index: 15;
+  }
+
+  .home-hero {
+    position: relative;
+    z-index: 20;
+    margin-top: -10vh;
   }
 
   .home-shell {
     gap: 20px;
+  }
+
+  /* 移动端 .about-stats 不吃那 80px 底部外边距，间距交给 .home-shell 的 gap */
+  .home-shell .about-stats {
+    margin-bottom: 0;
   }
 
   .home-hero::before {
@@ -3937,12 +4329,28 @@ html.hide-lyric #xf-lyric {
 
 @media (max-width: 600px) {
   .home-hero {
-    padding: 22px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 18px;
+    padding: 20px 20px 18px;
   }
 
-  /* 小屏放不下英文原名：只留「同人 · 连载中」，让“从头读起”留在标题行 */
-  .home-kicker-en {
-    display: none;
+  .home-hero .about-hero-avatar {
+    width: 108px;
+    height: 108px;
+    margin-top: -45px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(1.6rem, 7vw, 2.05rem);
+  }
+
+  .home-hero .about-hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero .about-hero-actions .button {
+    height: 42px;
   }
 
   .home-section-more {
@@ -3958,9 +4366,6 @@ html.hide-lyric #xf-lyric {
 
 /* =========================
    文章分类 / 标签筛选（PAGEarticle）
-   颜色与形状全部复用现有变量：
-   primary = --accent，surface = --card-bg，
-   状态层 = --sidebar-a，圆角按 16 / 20 / 999。
 ========================= */
 .article-filters {
   grid-column: 1 / -1;
@@ -3977,7 +4382,7 @@ html.hide-lyric #xf-lyric {
 .category-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px;
 }
 
 .category-tab {
@@ -3985,7 +4390,7 @@ html.hide-lyric #xf-lyric {
   border: none;
   padding: 8px 18px;
   border-radius: 999px;
-  background: var(--card-bg);
+  background: var(--surface-container-high);
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-sm);
@@ -4002,6 +4407,37 @@ html.hide-lyric #xf-lyric {
 .category-tab[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* 分类标签 */
+.category-tab {
+  border-radius: 6px !important;
+  /* 松开：与其他按钮同一条 0.34s 缓起曲线 */
+  transition: background 0.2s ease, color 0.2s ease,
+    border-radius 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-tabs .category-tab:first-child {
+  border-radius: 18px 6px 6px 18px !important;
+}
+
+.category-tabs .category-tab:last-child {
+  border-radius: 6px 18px 18px 6px !important;
+}
+
+.category-tabs .category-tab:first-child:last-child {
+  border-radius: 18px !important;
+}
+
+.category-tabs .category-tab:active,
+.category-tabs .category-tab[aria-pressed="true"] {
+  border-radius: 18px !important;
+}
+
+/* 按下时圆角与内容缩小用同一条极陡起步曲线 + 负延迟，两者同步 */
+.category-tabs .category-tab:active {
+  transition: background 0.2s ease, color 0.2s ease,
+    border-radius 0.22s cubic-bezier(0.12, 0.9, 0.15, 1) -0.02s;
 }
 
 .category-tab:focus-visible,
@@ -4025,22 +4461,24 @@ html.hide-lyric #xf-lyric {
   gap: 6px;
   height: 40px;
   overflow: hidden;
+  /* 无边框：padding 各加 1px 补上原来的 1px 边框，仍是 40px 高 */
   max-width: 420px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   border-radius: 20px;
-  border: 1px solid var(--select-border);
-  background: var(--color-bg);
+  border: none;
+  background: var(--surface-container-high);
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: background 0.2s ease;
 }
 
+/* hover / 展开：与 .button:hover 同一套叠加色，不再靠边框高亮 */
 .tag-filter-field:hover,
 .tag-filter-field[aria-expanded="true"] {
-  border-color: var(--accent);
+  background: var(--sidebar-a);
 }
 
 .tag-filter-field > svg {
@@ -4126,7 +4564,6 @@ html.hide-lyric #xf-lyric {
   padding: 10px;
   border-radius: 16px;
   background: var(--card-bg);
-  border: 1px solid var(--article-hr-color);
   box-shadow: var(--elevation-3);
   overflow: visible;              /* ← 原 overflow: hidden，去掉裁切 */
   opacity: 0;
@@ -4266,24 +4703,50 @@ body:has(.tag-filter-panel.is-open) .content {
   opacity: 0.55;
 }
 
-/* 分类切换：列表左右滑动 + 渐隐渐显 */
+/* 分类切换：旧的退场、新的错峰入场，容器高度做 FLIP 过渡。
+   之前是 0.13s 等速淡出淡入，且高度直接跳（13 张变 2 张少 1000px），
+   看上去就是“闪一下 + 页面往上一弹”。 */
 .articles-page {
   --switch-dir: 1;
 }
 
+/* 高度 FLIP 期间：固定高度 + 裁切，避免下方内容被来回拉扯；
+   clip-margin 留给卡片阴影，不然过渡时阴影会被切硬边 */
+.articles-page.is-resizing {
+  align-content: start;
+  overflow: clip;
+  overflow-clip-margin: 24px;
+  /* 容器同时带 .fade-in，而那条规则用 !important 重写了 transition（首页动画靠它），
+     不跟上 !important 的话 height 会被直接改掉、根本没有过渡 */
+  transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
 .articles-page>a {
-  transition: opacity 0.13s ease, transform 0.13s ease;
+  transition: opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+              transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .articles-page>a.is-leaving {
   opacity: 0;
-  transform: translateX(calc(-24px * var(--switch-dir, 1)));
+  transform: translateX(calc(-14px * var(--switch-dir, 1)));
 }
 
+/* 入场用动画而不是过渡：--enter-delay 由 JS 按序号写入，做 22ms 错峰；
+   both 让延迟期间停在 from 态（透明），不会先闪出来再走 */
 .articles-page>a.is-entering {
-  opacity: 0;
-  transform: translateX(calc(24px * var(--switch-dir, 1)));
-  transition: none;
+  animation: article-card-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) var(--enter-delay, 0ms) both;
+}
+
+@keyframes article-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(14px * var(--switch-dir, 1)));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .articles-empty {
@@ -4363,12 +4826,25 @@ body:has(.tag-filter-panel.is-open) .content {
 }
 
 /* =========================
+   主题切换期间的“静场”
+   换主题会让几十处 background/color 过渡同时起步，页面里的 CSS 动画
+   也一直在跑；它们和快照上的圆揭示抢同一批帧，圆边缘就会一顿一顿。
+   切换期间给 <html> 挂 data-theme-switching，把过渡与动画一起冻住，
+   结束后由 JS 摘掉，动画从暂停处接着走。
+   注：::view-transition-* 是独立的伪元素树，不会被 `*` 选中，reveal 不受影响。
+========================= */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+
+/* =========================
    标签筛选动画（PAGEarticle）
    1) 选项 chip：选中淡出 / 取消淡回；其余 chip 由 FLIP 补位移动画
    2) field 内 chip：渐显上浮 / 渐隐下沉
    3) 文章列表：渐隐 / 渐显（入场带轻微错峰）
-   html.animations-off 已由全局规则 !important 关掉 animation/transition，
-   这里再补 prefers-reduced-motion 兜底。
 ========================= */
 
 /* —— 1. 选项 chip 出入场（位移留给 FLIP，这里只动 opacity） —— */
@@ -4466,6 +4942,10 @@ body:has(.tag-filter-panel.is-open) .content {
     animation: none;
   }
 
+  .articles-page>a.is-entering {
+    animation: none;
+  }
+
   .articles-page>a.is-fade-out,
   .articles-page>a.is-fade-back,
   .articles-empty.is-empty-fade-in,
@@ -4495,10 +4975,7 @@ body:has(.tag-filter-panel.is-open) .content {
 }
 
 /* PAGEarticle 卡片内部排版：
-   外层尺寸保持 250 内容高 + 40 内边距不变；
-   标题不再用 48px 最小高度、段落上下边距收紧、封面略降，
-   让内容高度恰好落在卡片内，标题不会被 overflow 裁到顶部。
-   PAGEvideo 的 .card 不受影响。 */
+   外层尺寸保持 250 内容高 + 40 内边距不变 */
 .articles-page .card {
   justify-content: flex-start;
 }
@@ -4574,138 +5051,6 @@ body:has(.tag-filter-panel.is-open) .content {
 }
 
 /* =========================
-   标签筛选动画（PAGEarticle）
-   1) 选项 chip：选中淡出 / 取消淡回；其余 chip 由 FLIP 补位移动画
-   2) field 内 chip：渐显上浮 / 渐隐下沉
-   3) 文章列表：渐隐 / 渐显（入场带轻微错峰）
-   html.animations-off 已由全局规则 !important 关掉 animation/transition，
-   这里再补 prefers-reduced-motion 兜底。
-========================= */
-
-/* —— 1. 选项 chip 出入场（位移留给 FLIP，这里只动 opacity） —— */
-.tag-option.is-appearing {
-  animation: tag-option-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.tag-option.is-removing {
-  animation: tag-option-out 0.18s ease both;
-  pointer-events: none;
-}
-
-@keyframes tag-option-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes tag-option-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-/* —— 2. field 内 chip：渐显上浮 / 渐隐下沉 —— */
-@keyframes tag-chip-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.94);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes tag-chip-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.94);
-  }
-}
-
-.tag-chip.is-appearing {
-  animation: tag-chip-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.tag-chip.is-disappearing {
-  animation: tag-chip-out 0.22s ease both;
-  pointer-events: none;
-}
-
-/* —— 3. 文章列表：渐隐 / 渐显（--i 由 JS 写入，做入场错峰） —— */
-.articles-page>a.is-fade-out {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.articles-page>a.is-fade-in {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: none;
-}
-
-.articles-page>a.is-fade-back {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.28s ease, transform 0.28s ease;
-  transition-delay: calc(var(--i, 0) * 28ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .tag-option.is-appearing,
-  .tag-option.is-removing,
-  .tag-chip.is-appearing,
-  .tag-chip.is-disappearing {
-    animation: none;
-  }
-
-  .articles-page>a.is-fade-out,
-  .articles-page>a.is-fade-back,
-  .articles-empty.is-empty-fade-in,
-  .articles-empty.is-empty-fade-back,
-  .articles-empty.is-empty-fade-out {
-    transition: none;
-  }
-}
-
-/* —— articles-empty 出入场：与文章卡片同套渐隐渐显 —— */
-.articles-empty.is-empty-fade-in {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: none;
-}
-
-.articles-empty.is-empty-fade-back {
-  opacity: 0.7;
-  transform: translateY(0);
-  transition: opacity 0.28s ease, transform 0.28s ease;
-}
-
-.articles-empty.is-empty-fade-out {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-/* =========================
    可点击元素：文本不可选中
    只覆盖 UI/导航/卡片/筛选组件，文章正文里的链接保持可选中，
    避免影响正常阅读时复制文字。
@@ -4743,5 +5088,95 @@ button,
   .content.articles-page,
   .content.videos-page {
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+}
+
+/* =========================
+   首页首屏 + 分段滚动提示（仅桌面端）
+========================= */
+.home-intro {
+  display: contents;
+}
+
+.home-scroll-cue {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  /* 桌面端首屏从 navbar 下方直接算起，不再叠那 24px 外边距 */
+  .home-content {
+    margin-top: 0;
+  }
+
+  .home-intro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 24px;
+    min-height: calc(100vh - var(--navbar-height) - 20px);
+    /* 底部给箭头留位：箭头脱离文档流，不再吃掉高度，
+       欢迎卡与站点数据才能往下靠 */
+    padding-bottom: 72px;
+    box-sizing: border-box;
+  }
+
+  /* 提示箭头紧贴数据卡片，间距交给 .home-intro 的 gap */
+  .home-intro>.about-stats {
+    margin-bottom: 0;
+  }
+
+  .home-scroll-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 23px;
+    width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    height: 22px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    appearance: none;
+    -webkit-appearance: none;
+    color: var(--on-surface-variant);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .home-scroll-cue-arrow {
+    width: 22px;
+    height: 22px;
+    animation: homeScrollCueBounce 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .home-scroll-cue:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes homeScrollCueBounce {
+  0%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-scroll-cue-arrow {
+    animation: none;
+    opacity: 0.85;
   }
 }

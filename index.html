@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ねねねこ | holo-world の个人博客</title>
   <meta name="description" content="holo-world 的个人博客。记录 ACGN 日常、前端折腾笔记、原创小说与影音收藏，站点用纯 HTML/CSS/JS 手写。">
@@ -23,11 +23,10 @@
   <meta name="twitter:description" content="holo-world 的个人博客。记录 ACGN 日常、前端折腾笔记、原创/二创小说与影音收藏，站点用纯 HTML/CSS/JS 手写。">
   <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
-  <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
+  <!-- 第三方域名提前建连：图片走 a1.boltp.com -->
   <link rel="preconnect" href="https://a1.boltp.com">
-  <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=778060fc7d">
+  <link rel="stylesheet" href="styles/bundle.css?v=63375ed8a1">
 </head>
 
 <body>
@@ -133,25 +132,22 @@
         data-pink-src="https://a1.boltp.com/2026/11/15/6af93884bbc8c.avif,https://a1.boltp.com/2026/11/15/6af93887817a6.avif,https://a1.boltp.com/2026/11/15/6af9388a484d0.avif,https://a1.boltp.com/2026/11/15/6af9388d00213.avif"
         data-blue-src="https://a1.boltp.com/2026/11/15/6af941bbdf505.avif,https://a1.boltp.com/2026/11/15/6af9387125481.avif,https://a1.boltp.com/2026/11/15/6af93873e174e.avif,https://a1.boltp.com/2026/11/15/6af9387690286.avif"
         data-green-src="https://a1.boltp.com/2026/11/15/6af93879ac057.avif,https://a1.boltp.com/2026/11/15/6af9387c5427e.avif,https://a1.boltp.com/2026/11/15/6af9387f60821.avif,https://a1.boltp.com/2026/11/15/6af938820b217.avif"
+        data-desktop-pink-src="https://a1.boltp.com/2026/12/13/6b1d80f0706b3.avif,https://a1.boltp.com/2026/12/13/6b1d80f1ceac5.avif,https://a1.boltp.com/2026/12/13/6b1d80f33d1a3.avif,https://a1.boltp.com/2026/12/13/6b1d7d49ac64f.avif"
+        data-desktop-blue-src="https://a1.boltp.com/2026/12/13/6b1d7d51ac2a7.avif,https://a1.boltp.com/2026/12/13/6b1d80ebc7e89.avif,https://a1.boltp.com/2026/12/13/6b1d7d52e1113.avif,https://a1.boltp.com/2026/12/13/6b1d7d547b8e6.avif"
+        data-desktop-green-src="https://a1.boltp.com/2026/12/13/6b1d7d55ea0bf.avif,https://a1.boltp.com/2026/12/13/6b1d7d573b755.avif,https://a1.boltp.com/2026/12/13/6b1d80ed91608.avif,https://a1.boltp.com/2026/12/13/6b1d80ef024d7.avif"
         alt="头图" class="home-header"
         width="1600" height="667" fetchpriority="high" decoding="async">
     </picture>
     <div class="header-overlay"></div>
-    <div class="hitokoto">
-      <a href="#" id="hitokoto_text" target="_blank">获取中...</a>
-      <span id="hitokoto_from" class="hitokoto-from loading"></span>
-    </div>
   </div>
 
   <!-- 内容区域 -->
   <div class="home-content" role="main">
     <div class="home-shell">
+      <div class="home-intro">
 
       <!-- 欢迎卡 -->
       <section class="content-card about-hero home-hero" aria-labelledby="home-name">
-        <div class="about-hero-avatar">
-          <img src="https://a1.boltp.com/2026/11/15/6af9094d77cd0.jpg" width="80" height="80" alt="holo-world 的头像">
-        </div>
         <div class="about-hero-main">
           <h1 id="home-name">holo-world</h1>
           <p class="about-handle">@nekooa / sagiri-world</p>
@@ -162,12 +158,15 @@
             <li>ACGN</li>
             <li>ブルアカ</li>
           </ul>
-          <div class="about-hero-actions">
-            <a class="button filled" href="/PAGEarticle">看看文章</a>
-            <a class="button" href="/PAGEvideo">影音</a>
-            <a class="button" href="/PAGEproject">项目</a>
-            <a class="button" href="/PAGEabout">关于</a>
-          </div>
+        </div>
+        <div class="about-hero-avatar">
+          <img src="https://a1.boltp.com/2026/11/15/6af9094d77cd0.jpg" width="136" height="136" alt="holo-world 的头像">
+        </div>
+        <div class="about-hero-actions">
+          <a class="button filled" href="/PAGEarticle"><span class="press-inner">看看文章</span></a>
+          <a class="button" href="/PAGEvideo"><span class="press-inner">影音</span></a>
+          <a class="button" href="/PAGEproject"><span class="press-inner">项目</span></a>
+          <a class="button" href="/PAGEabout"><span class="press-inner">关于</span></a>
         </div>
       </section>
 
@@ -177,7 +176,7 @@
           <span class="about-stat-value">13</span>
           <span class="about-stat-label">篇文章</span>
         </div>
-        <div class="about-stat">
+        <div class="about-stat about-stat--desktop-only">
           <span class="about-stat-value">9</span>
           <span class="about-stat-label">个影音</span>
         </div>
@@ -185,14 +184,23 @@
           <span class="about-stat-value">5</span>
           <span class="about-stat-label">个项目</span>
         </div>
-        <div class="about-stat">
-          <span class="about-stat-value">2026</span>
-          <span class="about-stat-label">建站年份</span>
+        <div class="about-stat about-stat--desktop-only">
+          <span class="about-stat-value" data-since="2026-03-28T14:34:05Z">258 天</span>
+          <span class="about-stat-label">本站已运行</span>
         </div>
       </section>
 
+        <!-- 滚动提示：仅桌面端显示，点击等同向下滚一格 -->
+        <button class="home-scroll-cue" type="button" aria-label="滚动到最近更新">
+          <svg class="home-scroll-cue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+
       <!-- 最近更新 -->
-      <section class="home-section" aria-labelledby="home-latest">
+      <section class="home-section" id="home-latest-section" aria-labelledby="home-latest">
         <header class="about-section-head home-section-head">
           <span class="about-section-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -205,22 +213,20 @@
             </svg>
           </span>
           <div>
-            <h2 id="home-latest">Latest</h2>
-            <p class="about-section-kicker">最近更新</p>
+            <h2 id="home-latest">最近更新</h2>
           </div>
           <a class="home-section-more" href="/PAGEarticle">
-            全部文章
+            全部
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
+              <path d="m9 6 6 6-6 6"></path>
             </svg>
           </a>
         </header>
         <div class="article-scroll-list">
           <div class="scroll-container">
 
-            <a href="/articles/article1210" class="scroll-item spa-link-home">
+            <div class="scroll-slot"><a href="/articles/article1210" class="scroll-item spa-link-home">
               <div class="scroll-item-img">
                 <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14f1b8c9868.png" width="600" height="360" alt="和泉纱雾生日快乐 封面">
                 <span class="scroll-item-badge">日常</span>
@@ -228,9 +234,9 @@
               <h3 class="scroll-item-title">🎂和泉纱雾生日快乐！</h3>
               <p class="scroll-item-excerpt">12 月 10 日，和泉纱雾生日贺图 17 张</p>
               <span class="scroll-item-date">2026-12-10</span>
-            </a>
+            </a></div>
 
-            <a href="/articles/article12" class="scroll-item spa-link-home">
+            <div class="scroll-slot"><a href="/articles/article12" class="scroll-item spa-link-home">
               <div class="scroll-item-img">
                 <img loading="lazy" src="https://a1.boltp.com/2026/12/06/6b14dfd0ce131.jpg" width="600" height="360" alt="article12 封面">
                 <span class="scroll-item-badge">教程</span>
@@ -238,9 +244,9 @@
               <h3 class="scroll-item-title">用 EdgeTunnel 给自己搞个梯子 · 二</h3>
               <p class="scroll-item-excerpt">补充上一篇的 EdgeTunnel 免费梯子教程</p>
               <span class="scroll-item-date">2026-12-06</span>
-            </a>
+            </a></div>
 
-            <a href="/articles/article11" class="scroll-item spa-link-home">
+            <div class="scroll-slot"><a href="/articles/article11" class="scroll-item spa-link-home">
               <div class="scroll-item-img">
                 <img loading="lazy" src="https://a1.boltp.com/2026/11/15/6af908b31f512.jpg" width="600" height="360" alt="我的桌面配置与脚本 · 二 封面">
                 <span class="scroll-item-badge">折腾</span>
@@ -248,9 +254,9 @@
               <h3 class="scroll-item-title">我的桌面配置与脚本 · 二</h3>
               <p class="scroll-item-excerpt">kitty、fish、fastfetch 与 Noctalia 配置</p>
               <span class="scroll-item-date">2026-11-14</span>
-            </a>
+            </a></div>
 
-            <a href="/articles/article10" class="scroll-item spa-link-home">
+            <div class="scroll-slot"><a href="/articles/article10" class="scroll-item spa-link-home">
               <div class="scroll-item-img">
                 <img loading="lazy" src="https://a1.boltp.com/2026/11/15/6af908c07efbf.jpg" width="600" height="360" alt="我的桌面配置与脚本 封面">
                 <span class="scroll-item-badge">折腾</span>
@@ -258,9 +264,9 @@
               <h3 class="scroll-item-title">我的桌面配置与脚本</h3>
               <p class="scroll-item-excerpt">CachyOS + niri + Noctalia，还有 SDDM 自动换壁纸</p>
               <span class="scroll-item-date">2026-10-24</span>
-            </a>
+            </a></div>
 
-            <a href="/articles/article9" class="scroll-item spa-link-home">
+            <div class="scroll-slot"><a href="/articles/article9" class="scroll-item spa-link-home">
               <div class="scroll-item-img">
                 <img loading="lazy" src="https://a1.boltp.com/2026/11/15/6af908c2f1c47.jpg" width="600" height="360" alt="fufu! 封面">
                 <span class="scroll-item-badge">日常</span>
@@ -268,7 +274,7 @@
               <h3 class="scroll-item-title">fufu!</h3>
               <p class="scroll-item-excerpt">人生第一只 fufu</p>
               <span class="scroll-item-date">2026-08-14</span>
-            </a>
+            </a></div>
 
           </div>
         </div>
@@ -291,15 +297,13 @@
             </svg>
           </span>
           <div>
-            <h2 id="home-videos">Videos</h2>
-            <p class="about-section-kicker">影音收藏</p>
+            <h2 id="home-videos">影音收藏</h2>
           </div>
           <a class="home-section-more" href="/PAGEvideo">
-            全部影音
+            全部
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
               stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
+              <path d="m9 6 6 6-6 6"></path>
             </svg>
           </a>
         </header>
@@ -368,7 +372,7 @@
   </div>
 
   <!-- JS脚本 -->
-  <script defer src="js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="js/script.min.js?v=27e0317514"></script>
   <script defer src="js/viewer.js?v=0915250c13"></script>
   <script defer src="./xf-MusicPlayer.min.js?v=c676549f76"></script>
 

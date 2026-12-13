@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>文章列表 | ねねねこ</title>
   <meta name="description" content="ねねねこ 的全部文章：网站更新日志、EdgeTunnel 搭建教程、日常随笔与折腾记录。">
@@ -22,11 +22,10 @@
   <meta name="twitter:description" content="ねねねこ 的全部文章：网站更新日志、EdgeTunnel 搭建教程、日常随笔与折腾记录。">
   <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
-  <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
+  <!-- 第三方域名提前建连：图片走 a1.boltp.com -->
   <link rel="preconnect" href="https://a1.boltp.com">
-  <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=778060fc7d">
+  <link rel="stylesheet" href="styles/bundle.css?v=63375ed8a1">
 </head>
 
 <body>
@@ -131,12 +130,12 @@
 
     <section class="article-filters" aria-label="文章筛选">
       <div class="category-tabs" role="group" aria-label="按分类筛选">
-        <button type="button" class="category-tab" data-category="全部" aria-pressed="true">全部</button>
-        <button type="button" class="category-tab" data-category="折腾" aria-pressed="false">折腾</button>
-        <button type="button" class="category-tab" data-category="日常" aria-pressed="false">日常</button>
-        <button type="button" class="category-tab" data-category="站点" aria-pressed="false">站点</button>
-        <button type="button" class="category-tab" data-category="教程" aria-pressed="false">教程</button>
-        <button type="button" class="category-tab" data-category="???" aria-pressed="false">???</button>
+        <button type="button" class="category-tab" data-category="全部" aria-pressed="true"><span class="press-inner">全部</span></button>
+        <button type="button" class="category-tab" data-category="折腾" aria-pressed="false"><span class="press-inner">折腾</span></button>
+        <button type="button" class="category-tab" data-category="日常" aria-pressed="false"><span class="press-inner">日常</span></button>
+        <button type="button" class="category-tab" data-category="站点" aria-pressed="false"><span class="press-inner">站点</span></button>
+        <button type="button" class="category-tab" data-category="教程" aria-pressed="false"><span class="press-inner">教程</span></button>
+        <button type="button" class="category-tab" data-category="???" aria-pressed="false"><span class="press-inner">???</span></button>
       </div>
       <div class="tag-filter">
         <div class="tag-filter-field" id="tagFilterField" role="button" tabindex="0" aria-expanded="false"
@@ -378,7 +377,7 @@
   </div>
 
   <!-- JS脚本 -->
-  <script defer src="js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="js/script.min.js?v=27e0317514"></script>
   <script defer src="js/viewer.js?v=0915250c13"></script>
   <script defer src="./xf-MusicPlayer.min.js?v=c676549f76"></script>
 

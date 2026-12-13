@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://v1.hitokoto.cn https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>项目 | ねねねこ</title>
   <meta name="description" content="ねねねこ 的项目与折腾记录：Mikutap、明日方舟同人游戏、edgetunnel 等第三方部署，以及纯手写博客源码与 Linux 桌面脚本。">
@@ -22,11 +22,10 @@
   <meta name="twitter:description" content="ねねねこ 的项目与折腾记录：Mikutap、明日方舟同人游戏、edgetunnel 等第三方部署，以及纯手写博客源码与 Linux 桌面脚本。">
   <meta name="twitter:image" content="https://a1.boltp.com/2026/08/04/6a7176bf3f3aa.png">
   <link rel="icon" href="/favicon.png" type="image/svg+xml">
-  <!-- 第三方域名提前建连：图片走 a1.boltp.com，一言走 v1.hitokoto.cn -->
+  <!-- 第三方域名提前建连：图片走 a1.boltp.com -->
   <link rel="preconnect" href="https://a1.boltp.com">
-  <link rel="preconnect" href="https://v1.hitokoto.cn">
   <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
-  <link rel="stylesheet" href="styles/bundle.css?v=778060fc7d">
+  <link rel="stylesheet" href="styles/bundle.css?v=63375ed8a1">
 </head>
 
 <body>
@@ -187,9 +186,9 @@
         </ul>
         <div class="spacer"></div>
         <div class="project-actions">
-          <a class="button filled" href="mikutap/" target="_blank" rel="noopener noreferrer">在线游玩</a>
+          <a class="button filled" href="mikutap/" target="_blank" rel="noopener noreferrer"><span class="press-inner">在线游玩</span></a>
           <a class="button" href="https://github.com/AYJCSGM/mikutap" target="_blank"
-            rel="noopener noreferrer">原仓库</a>
+            rel="noopener noreferrer"><span class="press-inner">原仓库</span></a>
         </div>
       </article>
 
@@ -215,9 +214,9 @@
         <div class="spacer"></div>
         <div class="project-actions">
           <a class="button filled" href="https://h-y-w.pages.dev" target="_blank"
-            rel="noopener noreferrer">在线游玩</a>
+            rel="noopener noreferrer"><span class="press-inner">在线游玩</span></a>
           <a class="button" href="https://github.com/Yilegendoflink/garrison-protocol" target="_blank"
-            rel="noopener noreferrer">原仓库</a>
+            rel="noopener noreferrer"><span class="press-inner">原仓库</span></a>
         </div>
       </article>
 
@@ -246,8 +245,8 @@
         <div class="spacer"></div>
         <div class="project-actions">
           <a class="button filled" href="https://neko8007.pages.dev/admin" target="_blank"
-            rel="noopener noreferrer">打开管理面板</a>
-          <a class="button" href="/articles/article6">部署教程</a>
+            rel="noopener noreferrer"><span class="press-inner">管理面板</span></a>
+          <a class="button" href="/articles/article6"><span class="press-inner">部署教程</span></a>
         </div>
       </article>
 
@@ -266,7 +265,7 @@
             <p class="about-section-kicker">本站</p>
           </div>
         </header>
-        <p class="project-desc">这个站点本身：纯 HTML / CSS / JS 手写，没有前端框架，部署在 Cloudflare Pages 上。</p>
+        <p class="project-desc">这个站点本身：纯 HTML / CSS / JS 手写，没有前端框架，部署在 Cloudflare Pages 和 Github Pages 上。</p>
         <ul class="about-list project-tags" aria-label="本站技术标签">
           <li>HTML / CSS / JS</li>
           <li>Material Design 3</li>
@@ -275,8 +274,8 @@
         <div class="spacer"></div>
         <div class="project-actions">
           <a class="button filled" href="https://github.com/nekooa/nekooa.github.io" target="_blank"
-            rel="noopener noreferrer">查看源码</a>
-          <a class="button" href="/PAGEabout">关于本站</a>
+            rel="noopener noreferrer"><span class="press-inner">查看源码</span></a>
+          <a class="button" href="/PAGEabout"><span class="press-inner">关于本站</span></a>
         </div>
       </article>
 
@@ -302,7 +301,7 @@
         </ul>
         <div class="spacer"></div>
         <div class="project-actions">
-          <a class="button filled" href="/articles/article10">查看配置记录</a>
+          <a class="button filled" href="/articles/article10"><span class="press-inner">查看配置记录</span></a>
         </div>
       </article>
 
@@ -317,8 +316,8 @@
             </svg>
           </span>
           <div>
-            <h2 id="project-credits">第三方与版权</h2>
-            <p class="about-section-kicker">Credits</p>
+            <h2 id="project-credits">Credits</h2>
+            <p class="about-section-kicker">第三方与版权</p>
           </div>
         </header>
         <div class="article-body about-copy">
@@ -361,7 +360,7 @@ http://exittunes.com/license/
   </div>
 
   <!-- JS脚本 -->
-  <script defer src="js/script.min.js?v=3d0b24d260"></script>
+  <script defer src="js/script.min.js?v=27e0317514"></script>
   <script defer src="js/viewer.js?v=0915250c13"></script>
   <script defer src="./xf-MusicPlayer.min.js?v=c676549f76"></script>
 

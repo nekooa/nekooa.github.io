@@ -22,7 +22,6 @@ const CONFIG = {
   GISCUS_BLUE_LIGHT_THEME: 'https://neneneko.pages.dev/styles/giscus-blue-light.css',
   GISCUS_GREEN_DARK_THEME: 'https://neneneko.pages.dev/styles/giscus-green-dark.css',
   GISCUS_GREEN_LIGHT_THEME: 'https://neneneko.pages.dev/styles/giscus-green-light.css',
-  HITOKOTO_CACHE_DURATION: 5 * 1000,
   // 加载屏最短停留时间
   MIN_LOAD_TIME: 450,
   // 代码高亮按需加载
@@ -39,6 +38,14 @@ if (lowPerfMode === null && localStorage.getItem('animations-enabled') !== null)
   localStorage.setItem('low-performance-mode', lowPerfMode);
 }
 localStorage.removeItem('animations-enabled');
+
+// 设置里的两个自定义下拉（createSettingsDialog 注入）；
+// 提前声明：applyPerformanceMode 会回调 syncMascotLock，早于设置弹窗创建
+let mascotFieldRef = null;
+let themeFieldRef = null;
+// 当前展开着的自定义下拉：同一时间只允许一个面板
+const openSelectFields = new Set();
+
 applyPerformanceMode(lowPerfMode === 'true');
 // 隐藏歌词（默认关闭 = 显示歌词）：html 添加 hide-lyric 类后由 CSS 强制隐藏 #xf-lyric
 applyLyricVisibility(localStorage.getItem('hide-lyric') === 'true');
@@ -128,19 +135,42 @@ function themeSwitchRipple(originEl, applyFn) {
   html.style.setProperty('--ry', cy + 'px');
   html.style.setProperty('--r', maxR + 'px');
 
+  /* 静场：切换期间会把几十处 background/color 过渡和一直在跑的 CSS 动画
+     一起冻住，头图轮播的定时器也停下，别和快照上的圆揭示抢帧。
+     用属性而不是 class：mascot.js 用 MutationObserver 监听 <html> 的 class，
+     挂/摘 class 会平白触发一次它重算样式。 */
+  html.setAttribute('data-theme-switching', '1');
+  pauseHeroRotation();
+
+  const settle = () => {
+    // 已开了新的一轮切换：由它自己的收尾来解冻，这里不能动全局状态
+    if (token !== themeRippleToken) {
+      window.clearTimeout(safetyTimer);
+      return;
+    }
+    window.clearTimeout(safetyTimer);
+    html.removeAttribute('data-theme-switching');
+    resumeHeroRotation();
+    html.style.removeProperty('--rx');
+    html.style.removeProperty('--ry');
+    html.style.removeProperty('--r');
+  };
+
+  // 兜底：finished 正常会在动画结束（1.1s + 快照延时）时落，这里只防它不落；
+  // 取得比动画本身长一些，避免慢机器上提前解冻
+  const safetyTimer = window.setTimeout(settle, 3200);
+
   // 开始 View Transition：浏览器截取旧快照 → 执行 applyFn → 截取新快照 → 播放动画
   const transition = document.startViewTransition(() => {
     if (token !== themeRippleToken) return;
     applyFn();
   });
 
-  // 动画结束后清理变量
-  transition.finished.then(() => {
-    if (token !== themeRippleToken) return;
-    html.style.removeProperty('--rx');
-    html.style.removeProperty('--ry');
-    html.style.removeProperty('--r');
-  }).catch(() => {});
+  // 动画结束后解冻并清理变量
+  transition.finished.then(settle).catch(settle);
+  // 被新一次切换打断时这两个 promise 会 reject，挂个空 catch 免得控制台报错
+  transition.ready.catch(() => {});
+  transition.updateCallbackDone.catch(() => {});
 }
 
 
@@ -267,9 +297,15 @@ const heroIndexByColor = Object.create(null);
 const heroPreloaded = new Set();
 let heroRotation = null;
 
-/** 解析 data-pink-src / data-blue-src / data-green-src 里的逗号分隔图片列表 */
+/**
+ * 解析头图源列表：
+ * 桌面端（≥769px）优先读 data-desktop-<color>-src（新裁切图），
+ * 移动端仍读原来的 data-<color>-src，保持旧图不变。
+ */
 function getHeroSources(heroImg, color) {
-  const raw = heroImg?.getAttribute(`data-${color}-src`) || '';
+  if (!heroImg) return [];
+  const desktopRaw = mobileMQ.matches ? '' : heroImg.getAttribute(`data-desktop-${color}-src`);
+  const raw = desktopRaw || heroImg.getAttribute(`data-${color}-src`) || '';
   return raw.split(',').map(src => src.trim()).filter(Boolean);
 }
 
@@ -312,6 +348,16 @@ function scheduleHeroRotation() {
   if (!heroRotation) return;
   window.clearTimeout(heroRotation.timer);
   heroRotation.timer = window.setTimeout(rotateHeroImage, HERO_ROTATE_INTERVAL);
+}
+
+/* 主题切换期间暂停轮播计时：圆形揭示播放时不要插进来一次换图与淡入，
+   那会在圆的边缘额外抹一帧。切换结束后重新从 8 秒开始计时。 */
+function pauseHeroRotation() {
+  if (heroRotation) window.clearTimeout(heroRotation.timer);
+}
+
+function resumeHeroRotation() {
+  scheduleHeroRotation();
 }
 
 function rotateHeroImage() {
@@ -853,6 +899,9 @@ const ColorThemeManager = {
         this.applyColor(this.getColor());
       }
     });
+
+    // 跨越移动/桌面断点时重算头图源（桌面用新裁切图，移动端用旧图）
+    mobileMQ.addEventListener('change', () => this.applyColor(this.getColor()));
   }
 };
 
@@ -1259,12 +1308,12 @@ async function loadPage(url, addToHistory = true) {
     syncPageMeta(doc);
     initCodeBoxes();
     initArticleFilters(navTarget);
+    renderSiteUptime();
     playEnterAnimation(
       '.content, .home-content, .card, .home-link-card, .about-card, ' +
       '.profile-card, .article-card, .header-container, .article-header, ' +
       '.logo, .settings-button, .footer, .comment-content'
     );
-    initHitokoto(true);
     initImageViewer();
     bindSettingsTrigger();
     Calendar.init();
@@ -1284,6 +1333,8 @@ async function loadPage(url, addToHistory = true) {
     window.__lastLoadedPath = navTarget;
 
     markActiveSidebarLink(navTarget);
+    NavbarScroll.refresh();
+    HomeScrollSnap.refresh();
   } catch (err) {
     // 被后一次点击顶掉：什么都不用做，新的导航接管了
     if (seq !== navSeq || (err && err.message === 'SUPERSEDED')) return;
@@ -1518,6 +1569,8 @@ function initArticleFilters(targetUrl) {
   let switchTimer = 0;
   let cardFadeTimer = 0;
   let cardFadeToken = 0;
+  let enterTimer = 0;     // 入场错峰动画的收尾定时器
+  let resizeTimer = 0;    // 高度 FLIP 的收尾定时器
   let initialized = false;       // 首帧不播 empty 动画
   let fieldWidthToken = 0;      // field 高度动画去抖
   let emptyAnimToken = 0;        // empty 出入场去抖
@@ -1898,20 +1951,31 @@ function initArticleFilters(targetUrl) {
 
   // 分类切换（滑动动画）
   function clearSwitchClasses() {
-    cards.forEach((card) => card.classList.remove(
-      'is-leaving', 'is-entering', 'is-fade-out', 'is-fade-in', 'is-fade-back'
-    ));
+    cards.forEach((card) => {
+      card.classList.remove(
+        'is-leaving', 'is-entering', 'is-fade-out', 'is-fade-in', 'is-fade-back'
+      );
+      card.style.removeProperty('--enter-delay');
+    });
   }
 
+  /* 入场：按序号错峰 22ms 上浮淡入（与标签筛选同一套语言），
+     动画结束后摘类并清掉延迟，免得后续 hover / 筛选过渡被残留延迟拖慢 */
   function animateIn(direction) {
     const visible = cards.filter((card) => !card.hidden);
     if (!visible.length) return;
     content.style.setProperty('--switch-dir', String(direction));
-    visible.forEach((card) => card.classList.add('is-entering'));
-    void content.offsetWidth;
-    requestAnimationFrame(() => {
-      visible.forEach((card) => card.classList.remove('is-entering'));
+    visible.forEach((card, i) => {
+      card.style.setProperty('--enter-delay', `${Math.min(i, 8) * 22}ms`);
+      card.classList.add('is-entering');
     });
+    window.clearTimeout(enterTimer);
+    enterTimer = window.setTimeout(() => {
+      visible.forEach((card) => {
+        card.classList.remove('is-entering');
+        card.style.removeProperty('--enter-delay');
+      });
+    }, 340 + Math.min(visible.length - 1, 8) * 22 + 120);
   }
 
   function applyCategory(category) {
@@ -1929,9 +1993,18 @@ function initArticleFilters(targetUrl) {
 
     clearTimeout(switchTimer);
     clearTimeout(cardFadeTimer);
+    clearTimeout(resizeTimer);
     cardFadeToken++;
     clearSwitchClasses();
     content.style.setProperty('--switch-dir', String(direction));
+
+    /* 高度 FLIP：先把容器钉在当前高度，新内容排好后再放开到新高度。
+       否则 13 张变 2 张时页面会“啪”地少掉 1000px，
+       比淡入淡出本身更像卡了一下。 */
+    const fromHeight = content.getBoundingClientRect().height;
+    content.classList.add('is-resizing');
+    content.style.height = fromHeight + 'px';
+
     cards
       .filter((card) => !card.hidden)
       .forEach((card) => card.classList.add('is-leaving'));
@@ -1940,8 +2013,22 @@ function initArticleFilters(targetUrl) {
       state.category = category;
       update(true, false);
       clearSwitchClasses();
+
+      // 先释放高度量出真实值，再钉回旧高、下一帧过渡到新高
+      content.style.height = '';
+      const toHeight = content.getBoundingClientRect().height;
+      content.style.height = fromHeight + 'px';
+      void content.offsetHeight;
+      content.style.height = toHeight + 'px';
+
       animateIn(direction);
-    }, 160);
+
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        content.classList.remove('is-resizing');
+        content.style.height = '';
+      }, 380);
+    }, 150);
   }
 
   // 面板开关
@@ -2430,6 +2517,8 @@ function addRippleEffect() {
     .category-tab,
     .tag-filter-field,
     .tag-option,
+    .select-field,
+    .select-option,
     .tag-chip-remove,
     .tag-filter-clear,
     #xf-MusicPlayer .xf-switchPlayer,
@@ -2556,103 +2645,173 @@ function addRippleEffect() {
 
 
 /* =========================
-   一言 API
-========================= */
-let hitokotoCache = null;
-let hitokotoCacheTime = 0;
-
-function applyHitokoto(data) {
-  const mainText = document.getElementById('hitokoto_text');
-  const mainFrom = document.getElementById('hitokoto_from');
-
-  if (!mainText) return;
-
-  const sentence = data.hitokoto;
-  const source = data.from ? `—— ${data.from}` : '';
-
-  if (mainText.dataset.current === sentence) return;
-  mainText.dataset.current = sentence;
-
-  mainText.textContent = sentence;
-  mainText.href = `https://hitokoto.cn/?uuid=${data.uuid}`;
-
-  if (mainFrom) {
-    mainFrom.textContent = source;
-  }
-
-  mainText.classList.remove('loading');
-  if (mainFrom) mainFrom.classList.remove('loading');
-}
-
-function applyFallback() {
-  const mainText = document.getElementById('hitokoto_text');
-  if (!mainText) return;
-
-  const fallbacks = [
-    '愿你的每一天都独特而美好',
-    '生活明朗，万物可爱',
-    '保持热爱，奔赴山海',
-    '心有所期，全力以赴',
-  ];
-  const fallback = fallbacks[Math.floor(Math.random() * fallbacks.length)];
-
-  if (mainText.dataset.current === fallback) return;
-  mainText.dataset.current = fallback;
-  mainText.textContent = fallback;
-
-  mainText.classList.remove('loading');
-  const mainFrom = document.getElementById('hitokoto_from');
-  if (mainFrom) {
-    mainFrom.textContent = '';
-    mainFrom.classList.remove('loading');
-  }
-}
-
-async function initHitokoto(delay = false) {
-  const mainText = document.getElementById('hitokoto_text');
-  if (!mainText) return;
-
-  if (delay) {
-    setTimeout(() => initHitokoto(false), 350);
-    return;
-  }
-
-  if (hitokotoCache && (Date.now() - hitokotoCacheTime) < CONFIG.HITOKOTO_CACHE_DURATION) {
-    applyHitokoto(hitokotoCache);
-    return;
-  }
-
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-    const res = await fetch('https://v1.hitokoto.cn/', {
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
-
-    const data = await res.json();
-    hitokotoCache = data;
-    hitokotoCacheTime = Date.now();
-
-    applyHitokoto(data);
-  } catch (e) {
-    console.warn('一言获取失败', e);
-    if (hitokotoCache) {
-      applyHitokoto(hitokotoCache);
-    } else {
-      applyFallback();
-    }
-  }
-}
-
-
-
-
-/* =========================
    设置弹窗
 ========================= */
+/* =========================
+   自定义下拉（与 .tag-filter 同一套 JS 逻辑）
+========================= */
+/**
+ * 把 .select-wrap 变成可弹出的下拉。
+ * 面板挂在 body 上：设置弹窗的 .settings-content 会滚动裁切，
+ * 面板若留在里面会被截断。
+ */
+function createSelectField(wrap, { onChange } = {}) {
+  const field = wrap && wrap.querySelector('.select-field');
+  const panel = wrap && wrap.querySelector('.select-panel');
+  const valueEl = wrap && wrap.querySelector('.select-field-value');
+  const options = wrap ? Array.from(wrap.querySelectorAll('.select-option')) : [];
+  if (!field || !panel || !valueEl || !options.length) return null;
+
+  document.body.appendChild(panel);
+
+  let closeTimer = 0;
+  let opened = false;
+  let disabled = false;
+  let current = options[0].dataset.value;
+  const self = { close: closePanel };   // 给“互斥关闭”用，closePanel 是函数声明会提升
+
+  const optionOf = (value) => options.find((opt) => opt.dataset.value === value) || null;
+
+  /** 按触发框位置摆放面板（下方不够高时向上翻） */
+  function place() {
+    const rect = field.getBoundingClientRect();
+    panel.style.minWidth = Math.max(Math.round(rect.width), 120) + 'px';
+    const panelH = panel.offsetHeight;
+    const flip = rect.bottom + panelH + 12 > window.innerHeight && rect.top > panelH + 12;
+    panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8)) + 'px';
+    panel.classList.toggle('is-reverse', flip);
+    if (flip) {
+      panel.style.top = 'auto';
+      panel.style.bottom = window.innerHeight - rect.top + 6 + 'px';
+    } else {
+      panel.style.bottom = 'auto';
+      panel.style.top = rect.bottom + 6 + 'px';
+    }
+  }
+
+  function openPanel() {
+    if (disabled || opened) return;
+    // 设置弹窗里有两个下拉：开一个先收起另一个
+    openSelectFields.forEach((item) => { if (item !== self) item.close(); });
+    openSelectFields.add(self);
+    clearTimeout(closeTimer);
+    opened = true;
+    panel.hidden = false;
+    place();
+    requestAnimationFrame(() => {
+      if (opened) panel.classList.add('is-open');
+    });
+    field.setAttribute('aria-expanded', 'true');
+  }
+
+  function closePanel() {
+    if (!opened) return;
+    opened = false;
+    openSelectFields.delete(self);
+    panel.classList.remove('is-open');
+    field.setAttribute('aria-expanded', 'false');
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      if (!opened) panel.hidden = true;
+    }, 180);
+  }
+
+  function toggle() {
+    if (opened) closePanel();
+    else openPanel();
+  }
+
+  function setValue(value, silent) {
+    const opt = optionOf(value);
+    if (!opt) return;
+    current = value;
+    valueEl.textContent = opt.textContent.trim();
+    options.forEach((item) => {
+      const on = item === opt;
+      item.setAttribute('aria-selected', on ? 'true' : 'false');
+      item.classList.toggle('is-selected', on);
+    });
+    if (!silent) onChange && onChange(value);
+  }
+
+  function setDisabled(state) {
+    disabled = !!state;
+    field.classList.toggle('is-disabled', disabled);
+    field.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+    if (disabled) closePanel();
+  }
+
+  field.addEventListener('click', toggle);
+
+  field.addEventListener('keydown', (event) => {
+    if (event.target !== field) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggle();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      openPanel();
+      const opt = optionOf(current);
+      if (opt) opt.focus();
+    }
+  });
+
+  panel.addEventListener('click', (event) => {
+    const opt = event.target.closest('.select-option');
+    if (!opt) return;
+    setValue(opt.dataset.value);
+    closePanel();
+    field.focus();
+  });
+
+  panel.addEventListener('keydown', (event) => {
+    const index = options.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = event.key === 'ArrowDown'
+        ? (index + 1) % options.length
+        : (index - 1 + options.length) % options.length;
+      options[next].focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      options[event.key === 'Home' ? 0 : options.length - 1].focus();
+    } else if (event.key === 'Tab') {
+      closePanel();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!opened) return;
+    if (field.contains(event.target) || panel.contains(event.target)) return;
+    closePanel();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !opened) return;
+    closePanel();
+    field.focus();
+    // 别把 Esc 继续传下去，否则会把整个设置弹窗也关掉
+    event.stopImmediatePropagation();
+  });
+
+  window.addEventListener('resize', () => { if (opened) place(); });
+  document.addEventListener('scroll', () => { if (opened) place(); }, true);
+
+  setValue(current, true);
+  setDisabled(false);
+
+  return Object.assign(self, {
+    el: field,
+    open: openPanel,
+    close: closePanel,
+    isOpen: () => opened,
+    getValue: () => current,
+    setValue: (value) => setValue(value, true),
+    setDisabled,
+    isDisabled: () => disabled
+  });
+}
+
 function createSettingsDialog() {
   if (document.querySelector('.settings-dialog')) return;
 
@@ -2669,32 +2828,62 @@ function createSettingsDialog() {
           </button>
         </div>
         <div class="settings-content">
-          <div class="list-item" style="cursor: default;">
+          <div class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12,21l-1.45-1.3q-2.53-2.27-4.18-3.92q-1.65-1.65-2.63-2.96Q2.78,11.5 2.39,10.4T2,8.15Q2,5.8 3.58,4.22T7.5,2.65q1.3,0 2.48,0.55T12,4.75q0.85-1 2.03-1.55T16.5,2.65q2.35,0 3.93,1.57T22,8.15q0,1.15-0.39,2.25t-1.36,2.41q-0.97,1.31-2.63,2.96q-1.65,1.65-4.17,3.92L12,21Zm0-2.7q2.4-2.15 3.95-3.69t2.45-2.67t1.25-2.03Q20,9.02 20,8.15q0-1.5-1-2.5t-2.5-1q-1.17,0-2.17,0.66q-1,0.66-1.38,1.69h-1.9Q10.68,5.97 9.68,5.31T7.5,4.65q-1.5,0-2.5,1T4,8.15Q4,9.02 4.35,9.91T5.6,11.94t2.45,2.67T12,18.3Zm0-6.83Z"/>
+            </svg>
             <span>
               <div class="item-label">桌宠</div>
               <div class="item-supporting" id="mascotSupporting">可爱的 Neuro 和 Evil</div>
             </span>
-            <select id="mascotSelect" class="ui-select">
-              <option value="off">关闭</option>
-              <option value="neuron">仅 Neuro</option>
-              <option value="eviling">仅 Evil</option>
-              <option value="both">两只都有</option>
-            </select>
+            <div class="select-wrap" id="mascotWrap">
+              <div class="select-field" id="mascotField" role="button" tabindex="0" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="mascotPanel" aria-label="桌宠">
+                <span class="select-field-value">关闭</span>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <div class="select-panel" id="mascotPanel" role="listbox" aria-label="桌宠" hidden>
+                <button type="button" class="select-option" role="option" data-value="off" aria-selected="false">关闭</button>
+                <button type="button" class="select-option" role="option" data-value="neuron" aria-selected="false">仅 Neuro</button>
+                <button type="button" class="select-option" role="option" data-value="eviling" aria-selected="false">仅 Evil</button>
+                <button type="button" class="select-option" role="option" data-value="both" aria-selected="false">两只都有</button>
+              </div>
+            </div>
           </div>
-          <div class="list-item" style="cursor: default;">
+          <div class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8.1,21.21q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22q-2.07,0-3.9-0.79ZM13,19.93q2.98-0.38 4.99-2.61T20,12q0-3.08-2.01-5.31T13,4.07V19.93Z"/>
+            </svg>
             <span>
               <div class="item-label">主题模式</div>
               <div class="item-supporting">切换浅色/深色外观</div>
             </span>
-            <select id="themeSelect" class="ui-select">
-              <option value="auto">跟随系统</option>
-              <option value="light">浅色模式</option>
-              <option value="dark">深色模式</option>
-            </select>
+            <div class="select-wrap" id="themeWrap">
+              <div class="select-field" id="themeField" role="button" tabindex="0" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="themePanel" aria-label="主题模式">
+                <span class="select-field-value">跟随系统</span>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <div class="select-panel" id="themePanel" role="listbox" aria-label="主题模式" hidden>
+                <button type="button" class="select-option" role="option" data-value="auto" aria-selected="false">跟随系统</button>
+                <button type="button" class="select-option" role="option" data-value="light" aria-selected="false">浅色模式</button>
+                <button type="button" class="select-option" role="option" data-value="dark" aria-selected="false">深色模式</button>
+              </div>
+            </div>
           </div>
           <div class="list-item theme-picker-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12,22q-2.05,0-3.88-0.79Q6.3,20.43 4.94,19.06Q3.58,17.7 2.79,15.88T2,12Q2,9.92 2.81,8.1q0.81-1.83 2.2-3.17Q6.4,3.57 8.25,2.79T12.2,2q2,0 3.78,0.69t3.11,1.9t2.13,2.88Q22,9.13 22,11.05q0,2.88-1.75,4.41T16,17H14.15q-0.22,0-0.31,0.13T13.75,17.4q0,0.3 0.38,0.86t0.38,1.29q0,1.25-0.69,1.85T12,22Zm0-10ZM7.58,12.58Q8,12.15 8,11.5T7.58,10.43T6.5,10T5.43,10.43T5,11.5t0.43,1.07T6.5,13t1.08-0.43Zm3-4Q11,8.15 11,7.5T10.58,6.43T9.5,6T8.43,6.43T8,7.5T8.43,8.57T9.5,9t1.08-0.43Zm5,0Q16,8.15 16,7.5T15.58,6.43T14.5,6T13.43,6.43T13,7.5t0.43,1.07T14.5,9t1.08-0.43Zm3,4Q19,12.15 19,11.5t-0.43-1.08T17.5,10t-1.07,0.42T16,11.5t0.43,1.07T17.5,13t1.07-0.43ZM12,20q0.23,0 0.36-0.13t0.14-0.32q0-0.35-0.38-0.82T11.75,17.3q0-1.05 0.73-1.68T14.25,15H16q1.65,0 2.82-0.96T20,11.05q0-3.03-2.31-5.04T12.2,4Q8.8,4 6.4,6.32T4,12q0,3.32 2.34,5.66T12,20Z"/>
+            </svg>
             <span>
-              <div class="item-label">主题颜色（beta）</div>
+              <div class="item-label">主题颜色</div>
+              <div class="item-supporting">仿 Google MD3 设计的全局主题色</div>
             </span>
             <span class="theme-color-options">
               <span class="theme-color-btn pink" data-color="pink"></span>
@@ -2703,6 +2892,9 @@ function createSettingsDialog() {
             </span>
           </div>
           <label class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M2,22V4Q2,3.17 2.59,2.59T4,2H15q0.83,0 1.41,0.59T17,4V4.42Q16.4,4.7 15.9,5.1T15,6V4H4V17.18L5.18,16H15V12q0.4,0.5 0.9,0.9T17,13.58V16q0,0.82-0.59,1.41T15,18H6L2,22Zm4-8h4V12H6v2Zm13-2q-1.25,0-2.13-0.88T16,9t0.88-2.13T19,6q0.28,0 0.53,0.05T20,6.18V1h4V3H22V9q0,1.25-0.88,2.13T19,12ZM6,11h7V9H6v2ZM6,8h7V6H6V8ZM4,16V4V6Q4,6.63 4,7.39T4,9t0,1.61Q4,11.38 4,12v4Z"/>
+            </svg>
             <span>
               <div class="item-label">隐藏歌词</div>
               <div class="item-supporting">隐藏播放器歌词条</div>
@@ -2713,6 +2905,9 @@ function createSettingsDialog() {
             </span>
           </label>
           <label class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.4,18H8.5l1.1-3.05h4.8L15.5,18h2.1L13.05,6h-2.1L6.4,18Zm3.8-4.8l1.75-4.95h0.1L13.8,13.2H10.2ZM4,22q-0.82,0-1.41-0.59T2,20V4Q2,3.17 2.59,2.59T4,2H20q0.83,0 1.41,0.59T22,4V20q0,0.82-0.59,1.41T20,22H4Zm0-2H20V4H4V20ZM4,4V20V4Z"/>
+            </svg>
             <span>
               <div class="item-label">筑紫A丸字体</div>
               <div class="item-supporting">使用个性化字体（首次开启需下载约 1 MB）</div>
@@ -2723,6 +2918,9 @@ function createSettingsDialog() {
             </span>
           </label>
           <label class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12,16.09q0.95-0.01 1.4-0.69L19,7l-8.4,5.6q-0.68,0.45-0.71,1.38t0.56,1.53T12,16.09ZM12,4q1.48,0 2.84,0.41T17.4,5.65l-1.9,1.2q-0.82-0.42-1.71-0.64T12,6Q8.68,6 6.34,8.34Q4,10.68 4,14q0,1.05 0.29,2.07T5.1,18H18.9q0.57-0.95 0.84-1.98T20,13.9q0-0.9-0.21-1.75T19.15,10.5l1.2-1.9q0.75,1.17 1.19,2.5T22,13.85t-0.32,2.72t-1.02,2.48q-0.28,0.45-0.75,0.7T18.9,20H5.1q-0.53,0-1-0.25t-0.75-0.7q-0.65-1.13-1-2.39T2,14q0-2.08 0.79-3.89T4.94,6.94Q6.3,5.57 8.13,4.79T12,4Zm0.18,7.82Z"/>
+            </svg>
             <span>
               <div class="item-label">低性能模式</div>
               <div class="item-supporting">关闭所有动画与模糊效果，以及桌宠</div>
@@ -2733,12 +2931,15 @@ function createSettingsDialog() {
             </span>
           </label>
           <div class="list-item" id="clearCacheBtn">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.05,20q-3.35,0-5.7-2.32T4,12V11.83l-1.6,1.6L1,12.02l4-4l4,4l-1.4,1.4L6,11.83V12q0,2.5 1.76,4.25T12.05,18q0.65,0 1.28-0.15t1.22-0.45l1.5,1.5q-0.95,0.55-1.95,0.83T12.05,20ZM19,15.98l-4-4l1.4-1.4l1.6,1.6V12q0-2.5-1.76-4.25T11.95,6Q11.3,6 10.68,6.15T9.45,6.6L7.95,5.1Q8.9,4.55 9.9,4.27T11.95,4q3.35,0 5.7,2.32T20,12v0.17l1.6-1.6l1.4,1.4l-4,4Z"/>
+            </svg>
             <span class="item-label">清除缓存</span>
           </div>
         </div>
         <div class="settings-footer-actions">
           <button class="button" id="resetSettingsBtn">重置</button>
-          <button class="button" id="saveSettingsBtn">完成</button>
+          <button class="button filled" id="saveSettingsBtn">完成</button>
         </div>
       </div>
     </div>
@@ -2750,16 +2951,40 @@ function createSettingsDialog() {
   const overlay = dialog.querySelector('.dialog-overlay');
   const closeBtn = document.getElementById('closeSettingsBtn');
   const saveBtn = document.getElementById('saveSettingsBtn');
-  const themeSelect = document.getElementById('themeSelect');
+  // 主题/桌宠：自定义下拉（面板由 createSelectField 管理）
+  const themeField = createSelectField(document.getElementById('themeWrap'), {
+    onChange: (value) => ThemeManager.setTheme(value, themeField.el)
+  });
   const animationToggle = document.getElementById('animationToggle');
   const hideLyricToggle = document.getElementById('hideLyricToggle');
   const customFontToggle = document.getElementById('customFontToggle');
   const resetBtn = document.getElementById('resetSettingsBtn');
-  const mascotSelect = document.getElementById('mascotSelect');
+  const mascotField = createSelectField(document.getElementById('mascotWrap'), {
+    onChange: (value) => {
+      // 低性能模式下下拉是禁用的，这里再挡一道，避免程序化改动绕过锁定
+      if (mascotField.isDisabled()) return;
+      if (window.__mascot) window.__mascot.setPreference(value);
+    }
+  });
+  mascotFieldRef = mascotField;
 
-  themeSelect.addEventListener('click', (e) => e.stopPropagation());
+  themeFieldRef = themeField;
+  themeField.setValue(ThemeManager.getTheme());
 
-  themeSelect.value = ThemeManager.getTheme();
+  // 整行可点：点行内文字或空白也能开合下拉；点触发框本身仍交给它自己的开关，
+  // 避免两边都 toggle 一次又抵消
+  [['mascotWrap', mascotField], ['themeWrap', themeField]].forEach(([wrapId, field]) => {
+    const row = document.getElementById(wrapId)?.closest('.list-item');
+    if (!row) return;
+    row.addEventListener('click', (event) => {
+      if (event.target.closest('.select-field') || event.target.closest('.select-panel')) return;
+      if (field.isDisabled()) return;
+      // 拦住冒泡：否则文档级“点外面就关”和 settings-panel 的收起逻辑会立即把它关掉
+      event.stopPropagation();
+      if (field.isOpen()) field.close();
+      else field.open();
+    });
+  });
   // 低性能模式开关：默认关闭
   animationToggle.checked = localStorage.getItem('low-performance-mode') === 'true';
 
@@ -2788,17 +3013,14 @@ function createSettingsDialog() {
   });
 
   // 桌宠：选项由 js/mascot.js（ESM 模块）负责实际挂载/卸载
-  mascotSelect.addEventListener('click', (e) => e.stopPropagation());
   syncMascotLock();
-  mascotSelect.addEventListener('change', () => {
-    // 低性能模式下下拉框是禁用的，这里再挡一道，避免程序化改动绕过锁定
-    if (mascotSelect.disabled) return;
-    if (window.__mascot) window.__mascot.setPreference(mascotSelect.value);
-  });
 
   const closeDialog = () => {
     dialog.classList.remove('open');
     dialog.setAttribute('aria-hidden', 'true');
+    // 面板挂在 body 上，关弹窗时要一并收起
+    if (themeField) themeField.close();
+    if (mascotField) mascotField.close();
   };
 
   overlay.addEventListener('click', closeDialog);
@@ -2806,18 +3028,18 @@ function createSettingsDialog() {
 
   saveBtn.addEventListener('click', () => {
     // 深浅色切换：ripple 从 themeSelect 扩散
-    ThemeManager.setTheme(themeSelect.value, themeSelect);
+    ThemeManager.setTheme(themeField.getValue(), themeField.el);
     localStorage.setItem('low-performance-mode', animationToggle.checked);
     // 锁定状态下下拉框显示的是被强制写入的 off，不能把它当成用户选择存起来，
     // 否则关闭低性能模式后就再也恢复不了原来的桌宠了
-    if (!mascotSelect.disabled && window.__mascot) {
-      window.__mascot.setPreference(mascotSelect.value);
+    if (!mascotField.isDisabled() && window.__mascot) {
+      window.__mascot.setPreference(mascotField.getValue());
     }
     closeDialog();
   });
 
   resetBtn.addEventListener('click', () => {
-    themeSelect.value = 'auto';
+    themeField.setValue('auto');
     animationToggle.checked = false;
     applyPerformanceMode(false);
     hideLyricToggle.checked = false;
@@ -2830,6 +3052,16 @@ function createSettingsDialog() {
 
   dialog.querySelector('.settings-panel').addEventListener('click', (e) => e.stopPropagation());
 
+  // .settings-panel 会拦掉 click 冒泡，文档级“点外部关闭”收不到，
+  // 所以点弹窗内其它地方时在这里手动收起展开着的下拉。
+  // 注意要绑在 .settings-panel 自身：绑在 dialog 上会被 stopPropagation 挡住
+  const settingsPanel = dialog.querySelector('.settings-panel');
+  settingsPanel.addEventListener('click', (event) => {
+    if (event.target.closest('.select-field') || event.target.closest('.select-panel')) return;
+    if (themeField) themeField.close();
+    if (mascotField) mascotField.close();
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && dialog.classList.contains('open')) {
       closeDialog();
@@ -2839,8 +3071,8 @@ function createSettingsDialog() {
   document.getElementById('clearCacheBtn').addEventListener('click', () => {
     if (confirm('确定清除所有缓存数据吗？？')) {
       localStorage.clear();
-      ThemeManager.setTheme('auto', themeSelect);
-      themeSelect.value = 'auto';
+      ThemeManager.setTheme('auto', themeField.el);
+      themeField.setValue('auto');
       animationToggle.checked = false;
       applyPerformanceMode(false);
       hideLyricToggle.checked = false;
@@ -2851,11 +3083,6 @@ function createSettingsDialog() {
       syncMascotLock();
       alert('缓存已清除');
     }
-  });
-
-  // 深浅色切换：ripple 从 themeSelect 扩散
-  themeSelect.addEventListener('change', () => {
-    ThemeManager.setTheme(themeSelect.value, themeSelect);
   });
 
   // 颜色切换：ripple 从被点的 .theme-color-btn 扩散
@@ -2929,12 +3156,12 @@ function mascotPreference() {
  * 关闭低性能模式后会自动恢复显示（不会因为被锁而丢失偏好）。
  */
 function syncMascotLock() {
-  const select = document.getElementById('mascotSelect');
-  if (!select) return;
+  const field = mascotFieldRef;
+  if (!field) return;
 
   const lowPerf = document.documentElement.classList.contains('animations-off');
-  select.disabled = lowPerf;
-  select.value = lowPerf ? 'off' : mascotPreference();
+  field.setDisabled(lowPerf);
+  field.setValue(lowPerf ? 'off' : mascotPreference());
 
   const supporting = document.getElementById('mascotSupporting');
   if (supporting) {
@@ -2953,10 +3180,8 @@ function openSettingsDialog() {
   void dialog.offsetWidth;
   dialog.classList.add('open');
   dialog.setAttribute('aria-hidden', 'false');
-  const themeSelect = document.getElementById('themeSelect');
-  if (themeSelect) themeSelect.value = ThemeManager.getTheme();
-  const mascotSelect = document.getElementById('mascotSelect');
-  if (mascotSelect) syncMascotLock();
+  if (themeFieldRef) themeFieldRef.setValue(ThemeManager.getTheme());
+  syncMascotLock();
   ColorThemeManager.updateActiveButton(ColorThemeManager.getColor());
 }
 
@@ -3191,6 +3416,35 @@ function snapRange(container) {
   return { max, last: Math.min(max, Math.max(0, tail)) };
 }
 
+/**
+ * 这一次滚轮该不该由 .scroll-container 接管。
+ * 指针落在容器内、且这个方向还能继续滚（或者本来就是横向手势）时返回容器；
+ * 容器已经滚到头 / 滚不动时返回 null，把滚轮交还给页面。
+ *
+ * 横向列表和整页分段滚动（HomeScrollSnap）共用这一个判断，
+ * 免得两边各算一套、结果打架。
+ */
+function horizontalWheelOwner(event) {
+  const target = event.target;
+  const container = target instanceof Element ? target.closest('.scroll-container') : null;
+  if (!container) return null;
+
+  // 横向手势（触控板横扫）本来就归容器，交给浏览器原生处理
+  if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return container;
+
+  const delta = normalizedWheelDelta(event, container);
+  if (!delta || !cardPitch(container)) return null;
+
+  const range = snapRange(container);
+  if (range.max <= 1) return null;   // 没有溢出（窄容器/内容不足）不接管
+
+  // 缓动进行中按目标位置判断，否则按当前实际位置
+  const state = wheelStates.get(container);
+  const anchor = state && state.raf ? state.desired : container.scrollLeft;
+  if (delta > 0) return anchor < range.last - 0.5 ? container : null;
+  return anchor > 0.5 ? container : null;
+}
+
 function wheelStateFor(container) {
   let state = wheelStates.get(container);
   if (!state) {
@@ -3249,22 +3503,16 @@ function onHorizontalWheel(event) {
   // 这里跳过以免和原生行为叠加成双倍速度
   if (event.defaultPrevented || event.ctrlKey || event.shiftKey) return;
 
-  const target = event.target;
-  const container =
-    target instanceof Element ? target.closest('.scroll-container') : null;
-  if (!container) return;
-
   // 横向手势（触控板横扫）保持浏览器原生处理
   if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
 
+  // 指针在容器内且这个方向还能滚：这一次滚轮归容器
+  const container = horizontalWheelOwner(event);
+  if (!container) return;
+
   const range = snapRange(container);
-  if (range.max <= 1) return;   // 没有溢出（窄容器/内容不足）不接管
-
   const pitch = cardPitch(container);
-  if (!pitch) return;
-
   const delta = normalizedWheelDelta(event, container);
-  if (!delta) return;
 
   const state = wheelStateFor(container);
 
@@ -3314,8 +3562,431 @@ function bindHorizontalWheel() {
 
 
 /* =========================
+   本站已运行时间
+========================= */
+/* 统计卡片里的「本站已运行」从建站时间（created_at）算起。
+   HTML 上只写一个静态天数兜底（禁用 JS 时也能看），
+   有 JS 时按真实时间重算，数字自己会走，不用每次手动改。
+   要改起点只改 HTML 上的 data-since，不用碰这里。 */
+const SITE_SINCE_ATTR = 'data-since';
+const MS_PER_DAY = 86400000;
+
+function renderSiteUptime() {
+  const nodes = document.querySelectorAll(`.about-stat-value[${SITE_SINCE_ATTR}]`);
+  if (nodes.length === 0) return;
+
+  nodes.forEach(node => {
+    const since = Date.parse(node.getAttribute(SITE_SINCE_ATTR));
+    if (Number.isNaN(since)) return;
+
+    const days = Math.max(Math.floor((Date.now() - since) / MS_PER_DAY), 0);
+    node.textContent = `${days} 天`;
+  });
+}
+
+// 页面挂着不关时里程也该跟着走：切回前台重算一次就够
+function bindSiteUptimeRefresh() {
+  if (bindSiteUptimeRefresh.bound) return;
+  bindSiteUptimeRefresh.bound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') renderSiteUptime();
+  });
+}
+
+
+/* =========================
    初始化执行
 ========================= */
+/* =========================
+   navbar 滚动渐显背景
+   -------------------------
+   五个入口页（首页 / 关于 / 文章 / 项目 / 影音）在下方只有背景图时保持
+   透明，一旦有内容元素压到 navbar 底下就渐显背景色，滚回再渐隐。
+   - 首页（桌面端）：不做阈值开关，改成与分段滚动同步，
+     把「当前位置 / 吸附点」写成 0~1 的 --navbar-scroll 交给 CSS
+   - 关于 / 文章 / 项目 / 影音（含首页移动端）：边界是首屏第一个内容块的顶端；
+     首页移动端用头图下沿
+   ========================= */
+const NavbarScroll = (() => {
+  const ENTRY_PAGES = ['/', '/PAGEabout', '/PAGEarticle', '/PAGEproject', '/PAGEvideo'];
+  const SYNC_MQ = window.matchMedia('(min-width: 769px)');
+  let boundary = 0;
+  let scrolled = false;
+  let ticking = false;
+  let sync = false;   // 首页桌面端：与分段滚动同步
+
+  function normalize(path) {
+    let p = path.replace(/\.html$/i, '');
+    if (p.length > 1) p = p.replace(/\/+$/, '');
+    return p || '/';
+  }
+
+  function isEntryPage() {
+    return ENTRY_PAGES.indexOf(normalize(location.pathname)) !== -1;
+  }
+
+  /* 第一个内容块（首屏卡片）顶端到 navbar 下沿的距离 */
+  function firstBlockBoundary(navH) {
+    const first = document.querySelector('.content > *, .home-content > *');
+    if (!first) return 0;
+    return Math.max(first.getBoundingClientRect().top + window.scrollY - navH, 0);
+  }
+
+  function computeBoundary(navH) {
+    const header = document.querySelector('.header-container');
+    if (header) {
+      const pos = getComputedStyle(header).position;
+      const rect = header.getBoundingClientRect();
+      if (pos === 'fixed' || pos === 'sticky') {
+        /* 整屏头图：滚过一屏才算滚出头图；
+           页面短到根本滚不出这一屏时（如桌面首页只能滚半屏），
+           退回首屏卡片顶端为界，不然永远不会渐显 */
+        const byHeader = Math.max(rect.height - navH, 0);
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (byHeader > maxScroll + 1) return firstBlockBoundary(navH);
+        return byHeader;
+      }
+      return Math.max(rect.bottom + window.scrollY - navH, 0);
+    }
+
+    return firstBlockBoundary(navH);
+  }
+
+  function currentY() {
+    return window.scrollY || document.documentElement.scrollTop || 0;
+  }
+
+  /* 吸附点：「最近更新」顶端对齐到 navbar 下沿时的 scrollY，
+     与 HomeScrollSnap 用的是同一个基准 */
+  function snapPoint() {
+    const section = document.querySelector('#home-latest-section');
+    if (!section) return 0;
+    const navbar = document.querySelector('.navbar');
+    const navH = navbar ? navbar.offsetHeight : 0;
+    return Math.max(Math.round(section.getBoundingClientRect().top + currentY() - navH), 0);
+  }
+
+  /* 0 = 全透；1 = 完全渐显。每帧按位置直写，避免阈值切换 */
+  function setProgress(navbar, p) {
+    const v = Math.round(Math.min(Math.max(p, 0), 1) * 1000) / 1000;
+    navbar.style.setProperty('--navbar-scroll', String(v));
+    navbar.classList.toggle('is-scrolled', v > 0.5);  // 仅供 no-blur 兜底
+  }
+
+  function apply() {
+    ticking = false;
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+    const y = currentY();
+
+    if (sync) {
+      const top = snapPoint();
+      setProgress(navbar, top > 0 ? y / top : 0);
+      return;
+    }
+
+    /* 回滞区间：临界点上小幅滚动不闪烁 */
+    if (!scrolled && y > boundary + 2) scrolled = true;
+    else if (scrolled && y < boundary - 6) scrolled = false;
+    navbar.classList.toggle('is-scrolled', scrolled);
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(apply);
+  }
+
+  function refresh() {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+    const root = document.documentElement;
+    const entry = isEntryPage();
+    const home = normalize(location.pathname) === '/';
+    sync = entry && home && SYNC_MQ.matches;
+    root.classList.toggle('nav-entry', entry);
+    root.classList.toggle('nav-sync', sync);
+    if (!entry) {
+      navbar.classList.remove('is-scrolled');
+      navbar.style.removeProperty('--navbar-scroll');
+      scrolled = false;
+      boundary = 0;
+      return;
+    }
+    if (sync) {
+      const top = snapPoint();
+      setProgress(navbar, top > 0 ? currentY() / top : 0);
+      return;
+    }
+    navbar.style.removeProperty('--navbar-scroll');
+    boundary = computeBoundary(navbar.offsetHeight);
+    scrolled = currentY() > boundary + 2;
+    navbar.classList.toggle('is-scrolled', scrolled);
+  }
+
+  function init() {
+    refresh();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', refresh);
+    window.addEventListener('orientationchange', refresh);
+    window.addEventListener('load', refresh);
+    if (SYNC_MQ.addEventListener) SYNC_MQ.addEventListener('change', refresh);
+  }
+
+  return { init, refresh };
+})();
+
+/* =========================
+   首页分段滚动（仅桌面端）
+   -------------------------
+   首屏固定为「欢迎卡 + 站点数据 + 滚动提示箭头」，占满一屏；
+   滚轮向下滚一格就把「最近更新」顶端对齐到 navbar 下沿，
+   在最近更新上面向上滚一格则回到首屏。
+   页面其余部分（影音收藏及以下）保持普通滚动，不接管。
+   ========================= */
+const HomeScrollSnap = (() => {
+  const DESKTOP_MQ = window.matchMedia('(min-width: 769px)');
+  const REDUCED_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* 平滑滚动期间忽略后续 wheel，避免一次手势接连触发两段 */
+  const LOCK_MS = 650;
+  let locked = false;
+  let lockTimer = 0;
+
+  /* ---------- 头图淡出 ----------
+     首屏顶（scrollY 0）头图全显；滚到「最近更新」顶端吸附到 navbar 下沿时，
+     整层头图淡到完全透明，露出了 body 的 --color-bg；往上滚回时再渐显。
+     淡出不能直接写 .header-container 的 opacity：它身上带着 .fade-in，
+     那条 opacity:1 !important 会一直压住内联样式，所以改用 filter:opacity()，
+     它作用在同一层上（含轮播时的 .header-fade 叠层），视觉上等价于整层 opacity。 */
+  const HERO_FADE_TAU = 110;   // 指数跟随的时间常数（ms），约 0.45s 到位
+  const HERO_FADE_MIN = 0.4;   // 吸附点保留下来的可见度
+  let snapBoundary = 0;        // 最近一次量到的吸附点 scrollY
+  let heroLayerEl = null;      // .header-container
+  let heroLatestEl = null;     // #home-latest-section
+  let heroFadeRaf = 0;
+  let heroFadePrev = 0;
+  let heroFadeValue = 1;       // 当前不透明度：1 全显 / 0 只剩背景色
+  let heroFadeTarget = 1;
+
+  function currentY() {
+    return window.scrollY || document.documentElement.scrollTop || 0;
+  }
+
+  /* 「最近更新」顶端对齐到 navbar 下沿时的 scrollY。
+     只读不写：滚动过程中绝不改样式，否则每格滚轮都写一次 padding，
+     scrollHeight 跟着缩回去、滚动位置被浏览器夹回来，就是那个“闪一下”。 */
+  function snapTop() {
+    const section = document.querySelector('#home-latest-section');
+    if (!section) {
+      heroLatestEl = null;
+      snapBoundary = 0;
+      return null;
+    }
+    const navbar = document.querySelector('.navbar');
+    const navH = navbar ? navbar.offsetHeight : 0;
+    const top = Math.max(Math.round(section.getBoundingClientRect().top + currentY() - navH), 0);
+    heroLatestEl = section;
+    snapBoundary = top;
+    return top;
+  }
+
+  /* 视口很高时整页滚不到「最近更新顶端」，在 body 上补足滚动余量
+     （比如 1920x1080 差 137px）。只在切页 / 尺寸变化时重算，
+     并且先量再写、写完把被夹掉的滚动位置补回去，避免跳一下。 */
+  function syncScrollRoom() {
+    const before = currentY();
+    document.body.style.paddingBottom = '';
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const need = snapBoundary - maxScroll;
+    if (need > 0) document.body.style.paddingBottom = Math.ceil(need) + 'px';
+    if (before <= 0) return;
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    if (before > room) window.scrollTo(0, room);
+  }
+
+  /* 目标不透明度：首屏顶为 1，吸附点为 HERO_FADE_MIN（留一点图），
+     中间按位置线性过渡；再往下保持这个下限 */
+  function heroFadeTargetFor(y) {
+    if (!DESKTOP_MQ.matches || snapBoundary <= 0) return 1;
+    if (!heroLatestEl || !heroLatestEl.isConnected) return 1;
+    const p = Math.min(Math.max(y / snapBoundary, 0), 1);
+    return HERO_FADE_MIN + (1 - HERO_FADE_MIN) * (1 - p);
+  }
+
+  function paintHeroFade(value) {
+    if (!heroLayerEl || !heroLayerEl.isConnected) {
+      heroLayerEl = document.querySelector('.header-container');
+    }
+    if (!heroLayerEl) return;
+    if (value >= 0.999) {
+      if (heroLayerEl.style.filter) heroLayerEl.style.filter = '';
+      return;
+    }
+    const v = value <= 0.002 ? 0 : Math.round(value * 1000) / 1000;
+    heroLayerEl.style.filter = 'opacity(' + v + ')';
+  }
+
+  /* 每帧朝目标靠一笔，时间常数 HERO_FADE_TAU；吸附是 650ms 的平滑滚动，
+     中间会连着给出位置，所以这里是跟着位置连续变，不是一次性开关 */
+  function stepHeroFade(now) {
+    heroFadeRaf = 0;
+    const dt = heroFadePrev ? Math.min(Math.max(now - heroFadePrev, 0), 64) : 16;
+    heroFadePrev = now;
+    const target = heroFadeTargetFor(currentY());
+    heroFadeTarget = target;
+    const k = REDUCED_MQ.matches ? 1 : 1 - Math.exp(-dt / HERO_FADE_TAU);
+    heroFadeValue += (target - heroFadeValue) * k;
+    if (Math.abs(target - heroFadeValue) < 0.002) heroFadeValue = target;
+    paintHeroFade(heroFadeValue);
+    if (heroFadeValue !== target) heroFadeRaf = window.requestAnimationFrame(stepHeroFade);
+  }
+
+  function scheduleHeroFade() {
+    if (heroFadeRaf) return;
+    heroFadeRaf = window.requestAnimationFrame(stepHeroFade);
+  }
+
+  /* 重新量过边界后直接落到当前滚动位置，不补动画（切页 / 缩放时不该闪） */
+  function syncHeroFade() {
+    heroFadePrev = 0;
+    heroFadeTarget = heroFadeTargetFor(currentY());
+    heroFadeValue = heroFadeTarget;
+    paintHeroFade(heroFadeValue);
+  }
+
+  function resetHeroFade() {
+    if (heroFadeRaf) {
+      window.cancelAnimationFrame(heroFadeRaf);
+      heroFadeRaf = 0;
+    }
+    heroFadePrev = 0;
+    heroFadeValue = 1;
+    heroFadeTarget = 1;
+    paintHeroFade(1);
+  }
+
+  /* 吸附：直接用浏览器原生的行为 smooth（和最开始滚轮分段的手感一致），
+     滚轮、触控、箭头点击都走这一个入口。 */
+  function scrollToY(y) {
+    locked = true;
+    clearTimeout(lockTimer);
+    window.scrollTo({ top: y, behavior: REDUCED_MQ.matches ? 'auto' : 'smooth' });
+    lockTimer = setTimeout(() => { locked = false; }, REDUCED_MQ.matches ? 60 : LOCK_MS);
+  }
+
+  function onWheel(e) {
+    /* Ctrl+滚轮是缩放，不拦 */
+    if (e.ctrlKey || !DESKTOP_MQ.matches) return;
+    /* 指针停在横向卡片列表上、这个方向还能推动它：这一次滚轮归容器，
+       既不做整页分段滚动，也不拦默认行为（容器自己的监听器会 preventDefault）。
+       容器滚到头时 horizontalWheelOwner 返回 null，滚轮自动交还给页面。 */
+    if (e.defaultPrevented || horizontalWheelOwner(e)) return;
+    /* 吸附动画进行中：吞掉同一手势的后续 delta，避免把动画打断在半路 */
+    if (locked) {
+      e.preventDefault();
+      return;
+    }
+    const top = snapTop();
+    if (top === null || top <= 0) return;
+    const y = currentY();
+    if (e.deltaY > 0) {
+      /* 首屏内向下：直接吸到最近更新 */
+      if (y < top - 2) {
+        e.preventDefault();
+        scrollToY(top);
+      }
+    } else if (e.deltaY < 0 && y > 0 && y <= top + 2) {
+      /* 停在最近更新上向上：回到首屏 */
+      e.preventDefault();
+      scrollToY(0);
+    }
+  }
+
+  /* ---------- 触控 ----------
+     触屏没有滚轮可拦，所以手指一离开就结算这一次手势：
+     只要停在「首屏顶」和「最近更新顶」之间，就按手指方向
+     直接推到下一段或退回首屏，并打断惯性滚动（window.scrollTo
+     本身会取消 momentum），一次手势只跳一段，不做“先滑再纠”。 */
+  const TOUCH_SLOP_PX = 6;      // 超过这个位移才算一次滚动，轻点不接管
+  let touchStartY = 0;
+  let touchLastY = 0;
+  let touchMoved = false;
+
+  function onTouchStart(e) {
+    if (!DESKTOP_MQ.matches || e.touches.length !== 1) return;
+    /* 上一次吸附还没走完就再摸：交给手势 */
+    locked = false;
+    clearTimeout(lockTimer);
+    touchStartY = touchLastY = e.touches[0].clientY;
+    touchMoved = false;
+  }
+
+  function onTouchMove(e) {
+    if (!DESKTOP_MQ.matches || !e.touches.length) return;
+    touchLastY = e.touches[0].clientY;
+    if (Math.abs(touchLastY - touchStartY) > TOUCH_SLOP_PX) touchMoved = true;
+  }
+
+  function onTouchEnd() {
+    if (!touchMoved || !DESKTOP_MQ.matches) return;
+    touchMoved = false;
+    const top = snapTop();
+    if (top === null || top <= 0) return;
+    const y = currentY();
+    /* 已经在两端，或者已经滚到最近更新以下：交给普通滚动 */
+    if (y <= 8 || y >= top - 8) return;
+    /* 手指上滑 = 内容向下走 = 去下一段 */
+    scrollToY(touchLastY < touchStartY ? top : 0);
+  }
+
+  /* 提示箭头点击等同向下滚一格；用事件委派兼容 SPA 切页 */
+  function onClick(e) {
+    const cue = e.target && e.target.closest ? e.target.closest('.home-scroll-cue') : null;
+    if (!cue || !DESKTOP_MQ.matches) return;
+    const top = snapTop();
+    if (top === null || top <= 0) return;
+    e.preventDefault();
+    scrollToY(currentY() < top - 2 ? top : 0);
+  }
+
+  /* SPA 切页 / 窗口尺寸变化后重新量边界；离开首页时清掉补的滚动余量 */
+  function refresh() {
+    if (!DESKTOP_MQ.matches || !document.querySelector('#home-latest-section')) {
+      document.body.style.paddingBottom = '';
+      locked = false;
+      clearTimeout(lockTimer);
+      touchMoved = false;
+      heroLatestEl = null;
+      snapBoundary = 0;
+      resetHeroFade();
+      return;
+    }
+    heroLayerEl = document.querySelector('.header-container');
+    snapTop();
+    syncScrollRoom();
+    syncHeroFade();
+  }
+
+  function init() {
+    refresh();
+    /* passive:false：需要 preventDefault 接管桌面端滚轮 */
+    window.addEventListener('wheel', onWheel, { passive: false });
+    /* 滚轮吸附、拖滚动条、键盘翻页都走这里，头图淡出跟随实际位置 */
+    window.addEventListener('scroll', scheduleHeroFade, { passive: true });
+    /* 触控：拖动交给浏览器，手指离开立刻接管吸附 */
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    document.addEventListener('click', onClick);
+    window.addEventListener('resize', refresh);
+    window.addEventListener('orientationchange', refresh);
+    window.addEventListener('load', refresh);
+  }
+
+  return { init, refresh };
+})();
+
 function initAll() {
   ThemeManager.init();
   ColorThemeManager.init();
@@ -3329,6 +4000,10 @@ function initAll() {
   initArticleFilters();
   Calendar.init();
   initGiscus();
+  renderSiteUptime();
+  bindSiteUptimeRefresh();
+  NavbarScroll.init();
+  HomeScrollSnap.init();
 
   const hidePreloader = () => {
     const preloader = document.getElementById('preloader');
@@ -3342,7 +4017,6 @@ function initAll() {
 
       setTimeout(() => {
         initCodeBoxes();
-        initHitokoto();
         playEnterAnimation(
           '.content, .home-content, .card, .home-link-card, .about-card, ' +
           '.profile-card, .article-card, .header-container, .article-header, ' +
