@@ -652,6 +652,11 @@ code-box {
   color: var(--article-link-color);
 }
 
+/* 文章内嵌 B 站播放器：沿用视频页的 16:9 响应式容器，补上段落间距 */
+.article-body .responsive-iframe {
+  margin: 1.5em 0;
+}
+
 
 /* ============================================================
    9. 表格

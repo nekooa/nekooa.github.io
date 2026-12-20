@@ -70,6 +70,11 @@ function legacyTarget(pathname) {
 }
 
 const server = http.createServer((req, res) => {
+  // 和线上 Cloudflare Pages 一致：静态资源允许跨域读取。
+  // giscus 在 https://giscus.app 的 iframe 里用 <link crossorigin="anonymous">
+  // 加载本站的 /styles/giscus-*.css，没有这个响应头浏览器会拒绝应用主题样式。
+  res.setHeader('Access-Control-Allow-Origin', '*');
+
   const pathname = decodeURIComponent(url.parse(req.url).pathname);
 
   // 和 Pages 一样：带 .html 的地址跳回无扩展名版本

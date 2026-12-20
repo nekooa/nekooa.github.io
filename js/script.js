@@ -16,12 +16,14 @@ const CONFIG = {
   GISCUS_REPO_ID: 'R_kgDORzOqxQ',
   GISCUS_CATEGORY: 'Announcements',
   GISCUS_CATEGORY_ID: 'DIC_kwDORzOqxc4C-uzR',
-  GISCUS_DARK_THEME: 'https://neneneko.pages.dev/styles/giscus-dark.css',
-  GISCUS_LIGHT_THEME: 'https://neneneko.pages.dev/styles/giscus-light.css',
-  GISCUS_BLUE_DARK_THEME: 'https://neneneko.pages.dev/styles/giscus-blue-dark.css',
-  GISCUS_BLUE_LIGHT_THEME: 'https://neneneko.pages.dev/styles/giscus-blue-light.css',
-  GISCUS_GREEN_DARK_THEME: 'https://neneneko.pages.dev/styles/giscus-green-dark.css',
-  GISCUS_GREEN_LIGHT_THEME: 'https://neneneko.pages.dev/styles/giscus-green-light.css',
+  GISCUS_DARK_THEME: '/styles/giscus-dark.css',
+  GISCUS_LIGHT_THEME: '/styles/giscus-light.css',
+  GISCUS_BLUE_DARK_THEME: '/styles/giscus-blue-dark.css',
+  GISCUS_BLUE_LIGHT_THEME: '/styles/giscus-blue-light.css',
+  GISCUS_GREEN_DARK_THEME: '/styles/giscus-green-dark.css',
+  GISCUS_GREEN_LIGHT_THEME: '/styles/giscus-green-light.css',
+  GISCUS_YELLOW_DARK_THEME: '/styles/giscus-yellow-dark.css',
+  GISCUS_YELLOW_LIGHT_THEME: '/styles/giscus-yellow-light.css',
   // 加载屏最短停留时间
   MIN_LOAD_TIME: 450,
   // 代码高亮按需加载
@@ -792,6 +794,109 @@ const ColorThemeManager = {
         }
       }
     }
+,
+    yellow: {
+      light: {
+        '--color-bg': '#FFFDF5',
+        '--accent': '#8A5A00',
+        '--accent-text': '#7A4F00',
+        '--on-accent': '#FFFFFF',
+        '--accent-soft': '#F7E3A6',
+        '--color-svg': '#3A3226',
+        '--sidebar-bg': '#FBF4E2',
+        '--sidebar-a': 'rgba(100,78,45,0.14)',
+        '--sidebar-bg-mobile': 'rgba(251,244,226,0.88)',
+        '--card-bg': '#FBF4E2',
+        '--surface-container-high': '#F4EAD2',
+        '--surface-container-highest': '#EEE1C3',
+        '--profile-list-bg': 'rgba(247,227,166,0.55)',
+        '--time-badge-bg': 'rgba(247,227,166,0.65)',
+        '--li-a-bg': 'rgba(247,227,166,0.8)',
+        '--li-a-hover-bg': '#E2C27C',
+        '--slogan-color': '#8A5A00',
+        '--slogan-text-shadow': '0 2px 8px rgba(138,90,0,0.2)',
+        '--thoughts-color': '#2F6A60',
+        '--thoughts-bg': 'rgba(188,225,212,0.3)',
+        '--thoughts-border': '#B7DDD2',
+        '--nav-time-bg': 'rgba(247,227,166,0.65)',
+        lyPop: {
+          '--lyric-bg': 'rgba(247, 227, 166, 0.72)',
+          '--lyric-shadow': '0 -2px 10px rgba(138, 90, 0, 0.15)',
+          '--pop-bg': 'rgba(247, 227, 166, 0.92)',
+          '--pop-color': '#3E2E12'
+        },
+        player: {
+          '--playerColor-1': '#fffdf5',
+          '--playerColor-2': '#241c10',
+          '--playerColor-3': '#f7e3a6',
+          '--playerColor-4': '#5a4a33',
+          '--playerColor-5': '#1c1b1f',
+          '--playerColor-6': '#8a5a00',
+          '--playerColor-7': '#f7e3a6',
+          '--playerColor-8': '#4a2f00',
+          '--playerColor-9': '#efe2c6',
+          '--playerColor-10': '#6b5a3a',
+          '--playerColor-11': '#c79a4c',
+          '--playerColor-12': '#4a2f00',
+          '--playerColor-rgba-1': 'rgba(138,90,0,0.08)',
+          '--playerColor-rgba-2': 'rgba(255,255,255,0.8)',
+          '--playerShadow-1': '0px 4px 8px 3px rgba(138,90,0,0.05),0px 1px 3px 0px rgba(0,0,0,0.08)',
+          '--playerShadow-2': '-4px 4px 8px 0px rgba(138,90,0,0.08),inset -4px 4px 10px 0px rgba(0,0,0,0.03)',
+          '--playerTextShadow-1': '0 0 1px rgba(138,90,0,0.15)',
+          '--playerTextShadow-2': '0 0 1px rgba(255,255,255,0.5)'
+        }
+      },
+      dark: {
+        '--color-bg': '#18150D',
+        '--accent': '#E9C46A',
+        '--accent-text': '#E9C46A',
+        '--on-accent': '#302400',
+        '--accent-soft': 'rgba(233,196,106,0.24)',
+        '--color-svg': '#EFE3C8',
+        '--sidebar-bg': '#201B13',
+        '--sidebar-a': 'rgba(233,196,106,0.18)',
+        '--sidebar-bg-mobile': 'rgba(28,25,18,0.88)',
+        '--card-bg': '#221D14',
+        '--surface-container-high': '#2C261A',
+        '--surface-container-highest': '#383021',
+        '--profile-list-bg': 'rgba(94,73,28,0.5)',
+        '--time-badge-bg': 'rgba(233,196,106,0.2)',
+        '--li-a-bg': 'rgba(233,196,106,0.24)',
+        '--li-a-hover-bg': 'rgba(233,196,106,0.34)',
+        '--slogan-color': '#E9C46A',
+        '--slogan-text-shadow': '0 2px 12px rgba(233,196,106,0.35)',
+        '--thoughts-color': '#A7D2C7',
+        '--thoughts-bg': 'rgba(33,78,70,0.15)',
+        '--thoughts-border': '#2C5A52',
+        '--nav-time-bg': 'rgba(233,196,106,0.2)',
+        lyPop: {
+          '--lyric-bg': 'rgba(74, 58, 24, 0.9)',
+          '--lyric-shadow': '0 -2px 10px rgba(0, 0, 0, 0.4)',
+          '--pop-bg': 'rgba(74, 58, 24, 0.92)',
+          '--pop-color': '#F7E3A6'
+        },
+        player: {
+          '--playerColor-1': '#18150d',
+          '--playerColor-2': '#efe3c8',
+          '--playerColor-3': '#2c261a',
+          '--playerColor-4': '#d2c5a8',
+          '--playerColor-5': '#e9c46a',
+          '--playerColor-6': '#e9c46a',
+          '--playerColor-7': '#2c261a',
+          '--playerColor-8': '#f7e3a6',
+          '--playerColor-9': '#4a4030',
+          '--playerColor-10': '#c6b48c',
+          '--playerColor-11': '#e0b86a',
+          '--playerColor-12': '#f7e3a6',
+          '--playerColor-rgba-1': 'rgba(233,196,106,0.12)',
+          '--playerColor-rgba-2': 'rgba(24,21,13,0.7)',
+          '--playerShadow-1': '0px 4px 8px 3px rgba(0,0,0,0.3),0px 1px 3px 0px rgba(0,0,0,0.4)',
+          '--playerShadow-2': '-4px 4px 8px 0px rgba(0,0,0,0.4),inset -4px 4px 10px 0px rgba(233,196,106,0.05)',
+          '--playerTextShadow-1': '0 0 1px rgba(233,196,106,0.4)',
+          '--playerTextShadow-2': '0 0 1px rgba(0,0,0,0.5)'
+        }
+      }
+    }
   },
 
   getColor() {
@@ -1336,6 +1441,7 @@ async function loadPage(url, addToHistory = true) {
     markActiveSidebarLink(navTarget);
     NavbarScroll.refresh();
     HomeScrollSnap.refresh();
+    HomeSectionReveal.refresh();
   } catch (err) {
     // 被后一次点击顶掉：什么都不用做，新的导航接管了
     if (seq !== navSeq || (err && err.message === 'SUPERSEDED')) return;
@@ -2290,16 +2396,12 @@ function isCustomFontEnabled() {
 }
 
 /**
- * 评论区主题 URL。
+ * 评论区主题路径。
  * giscus 跑在 giscus.app 的 iframe 里，读不到页面的 class 和 localStorage，
  * 所以"是否用筑紫A丸"只能通过主题文件区分：
  * 基础主题默认系统字体，`*-myfont.css` 变体才带 @font-face。
  */
-function giscusThemeFor(baseUrl) {
-  return isCustomFontEnabled() ? baseUrl.replace(/\.css$/, '-myfont.css') : baseUrl;
-}
-
-function getGiscusThemeUrl() {
+function getGiscusThemePath() {
   const color = (typeof ColorThemeManager !== 'undefined')
     ? ColorThemeManager.getColor()
     : 'blue';
@@ -2311,24 +2413,82 @@ function getGiscusThemeUrl() {
     return prefersDarkMQ.matches;
   })();
 
+  let themePath;
   if (color === 'blue') {
-    return giscusThemeFor(
-      isDark ? CONFIG.GISCUS_BLUE_DARK_THEME : CONFIG.GISCUS_BLUE_LIGHT_THEME
-    );
+    themePath = isDark ? CONFIG.GISCUS_BLUE_DARK_THEME : CONFIG.GISCUS_BLUE_LIGHT_THEME;
+  } else if (color === 'green') {
+    themePath = isDark ? CONFIG.GISCUS_GREEN_DARK_THEME : CONFIG.GISCUS_GREEN_LIGHT_THEME;
+  } else if (color === 'yellow') {
+    themePath = isDark ? CONFIG.GISCUS_YELLOW_DARK_THEME : CONFIG.GISCUS_YELLOW_LIGHT_THEME;
+  } else {
+    themePath = isDark ? CONFIG.GISCUS_DARK_THEME : CONFIG.GISCUS_LIGHT_THEME;
   }
-  if (color === 'green') {
-    return giscusThemeFor(
-      isDark ? CONFIG.GISCUS_GREEN_DARK_THEME : CONFIG.GISCUS_GREEN_LIGHT_THEME
-    );
-  }
-  return giscusThemeFor(isDark ? CONFIG.GISCUS_DARK_THEME : CONFIG.GISCUS_LIGHT_THEME);
+  return isCustomFontEnabled() ? themePath.replace(/\.css$/, '-myfont.css') : themePath;
 }
 
-function updateGiscusTheme() {
+/** 本地预览主机（localhost / 回环 / 私有网段） */
+function isLocalGiscusPreview() {
+  const host = location.hostname;
+  return host === 'localhost' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host === '0.0.0.0' ||
+    host.endsWith('.localhost') ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+}
+
+const giscusThemeDataCache = new Map();
+
+/**
+ * 本地预览时，giscus.app 的 iframe 无法读取 http://127.0.0.1 上的 CSS
+ * （Chrome 的 Local Network Access 会拦截），所以先读取本地 CSS 内容，
+ * 再以 data: URL 交给 giscus；线上仍直接引用当前域名的 /styles/*.css。
+ */
+function getLocalGiscusDataUrl(themePath) {
+  // 本地预览不加载 -myfont 变体：字体文件同样在本地，giscus.app 无法跨域读取
+  const localPath = themePath.replace(/-myfont\.css$/, '.css');
+  if (giscusThemeDataCache.has(localPath)) return giscusThemeDataCache.get(localPath);
+
+  const promise = fetch(localPath, { cache: 'no-store' })
+    .then((res) => {
+      if (!res.ok) throw new Error('giscus theme load failed: ' + res.status);
+      return res.text();
+    })
+    .then((css) => {
+      const bytes = new TextEncoder().encode(css);
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return 'data:text/css;base64,' + btoa(binary);
+    });
+
+  promise.catch(() => giscusThemeDataCache.delete(localPath));
+  giscusThemeDataCache.set(localPath, promise);
+  return promise;
+}
+
+async function getGiscusThemeUrl() {
+  const path = getGiscusThemePath();
+  if (!isLocalGiscusPreview()) {
+    return new URL(path, location.origin).href;
+  }
+  try {
+    return await getLocalGiscusDataUrl(path);
+  } catch (err) {
+    console.warn('本地 Giscus 主题加载失败，退回当前站点地址:', err);
+    return new URL(path, location.origin).href;
+  }
+}
+
+async function updateGiscusTheme() {
   const iframe = document.querySelector('iframe.giscus-frame');
   if (!iframe) return;
+  const theme = await getGiscusThemeUrl();
+  if (!iframe.isConnected) return;
   iframe.contentWindow.postMessage({
-    giscus: { setConfig: { theme: getGiscusThemeUrl() } }
+    giscus: { setConfig: { theme } }
   }, 'https://giscus.app');
 }
 
@@ -2346,23 +2506,33 @@ function giscusTerm(pathname) {
   return legacyPath.replace(/^\//, '').replace(/\.\w+$/, '');
 }
 
-function updateGiscusContext(newPath) {
+let giscusContextSeq = 0;
+
+async function updateGiscusContext(newPath) {
   const iframe = document.querySelector('iframe.giscus-frame');
   if (!iframe) return;
+  const seq = ++giscusContextSeq;
   const term = giscusTerm(newPath || location.pathname);
-  iframe.contentWindow.postMessage({
+  const theme = await getGiscusThemeUrl();
+  if (seq !== giscusContextSeq) return;
+  const currentIframe = document.querySelector('iframe.giscus-frame');
+  if (!currentIframe) return;
+  currentIframe.contentWindow.postMessage({
     giscus: {
       setConfig: {
-        theme: getGiscusThemeUrl(),
+        theme: theme,
         term: term
       }
     }
   }, 'https://giscus.app');
 }
 
-function initGiscus(targetPath) {
+let giscusInitSeq = 0;
+
+async function initGiscus(targetPath) {
   const container = document.querySelector('.giscus');
   if (!container) return;
+  const initSeq = ++giscusInitSeq;
 
   const oldScript = document.querySelector('script[data-giscus]');
   if (oldScript) oldScript.remove();
@@ -2371,6 +2541,9 @@ function initGiscus(targetPath) {
 
   // 清除上一轮的定时器
   if (window.__giscusTimeoutTimer) { clearTimeout(window.__giscusTimeoutTimer); }
+
+  const themeUrl = await getGiscusThemeUrl();
+  if (initSeq !== giscusInitSeq || !container.isConnected) return;
 
   const script = document.createElement('script');
   script.src = '/js/giscus-client.js';
@@ -2384,7 +2557,7 @@ function initGiscus(targetPath) {
   script.setAttribute('data-reactions-enabled', '1');
   script.setAttribute('data-emit-metadata', '0');
   script.setAttribute('data-input-position', 'bottom');
-  script.setAttribute('data-theme', getGiscusThemeUrl());
+  script.setAttribute('data-theme', themeUrl);
   script.setAttribute('data-lang', 'zh-CN');
   script.setAttribute('crossorigin', 'anonymous');
   script.async = true;
@@ -2830,38 +3003,14 @@ function createSettingsDialog() {
           </button>
         </div>
         <div class="settings-content">
-          <div class="list-item">
-            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12,21l-1.45-1.3q-2.53-2.27-4.18-3.92q-1.65-1.65-2.63-2.96Q2.78,11.5 2.39,10.4T2,8.15Q2,5.8 3.58,4.22T7.5,2.65q1.3,0 2.48,0.55T12,4.75q0.85-1 2.03-1.55T16.5,2.65q2.35,0 3.93,1.57T22,8.15q0,1.15-0.39,2.25t-1.36,2.41q-0.97,1.31-2.63,2.96q-1.65,1.65-4.17,3.92L12,21Zm0-2.7q2.4-2.15 3.95-3.69t2.45-2.67t1.25-2.03Q20,9.02 20,8.15q0-1.5-1-2.5t-2.5-1q-1.17,0-2.17,0.66q-1,0.66-1.38,1.69h-1.9Q10.68,5.97 9.68,5.31T7.5,4.65q-1.5,0-2.5,1T4,8.15Q4,9.02 4.35,9.91T5.6,11.94t2.45,2.67T12,18.3Zm0-6.83Z"/>
-            </svg>
-            <span>
-              <div class="item-label">桌宠</div>
-              <div class="item-supporting" id="mascotSupporting">可爱的 Neuro 和 Evil</div>
-            </span>
-            <div class="select-wrap" id="mascotWrap">
-              <div class="select-field" id="mascotField" role="button" tabindex="0" aria-haspopup="listbox"
-                aria-expanded="false" aria-controls="mascotPanel" aria-label="桌宠">
-                <span class="select-field-value">关闭</span>
-                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m6 9 6 6 6-6"></path>
-                </svg>
-              </div>
-              <div class="select-panel" id="mascotPanel" role="listbox" aria-label="桌宠" hidden>
-                <button type="button" class="select-option" role="option" data-value="off" aria-selected="false">关闭</button>
-                <button type="button" class="select-option" role="option" data-value="neuron" aria-selected="false">仅 Neuro</button>
-                <button type="button" class="select-option" role="option" data-value="eviling" aria-selected="false">仅 Evil</button>
-                <button type="button" class="select-option" role="option" data-value="both" aria-selected="false">两只都有</button>
-              </div>
-            </div>
-          </div>
+          <h3 class="settings-group-title">外观</h3>
           <div class="list-item">
             <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M8.1,21.21q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22q-2.07,0-3.9-0.79ZM13,19.93q2.98-0.38 4.99-2.61T20,12q0-3.08-2.01-5.31T13,4.07V19.93Z"/>
             </svg>
             <span>
               <div class="item-label">主题模式</div>
-              <div class="item-supporting">切换浅色/深色外观</div>
+              <div class="item-supporting">浅色 / 深色外观</div>
             </span>
             <div class="select-wrap" id="themeWrap">
               <div class="select-field" id="themeField" role="button" tabindex="0" aria-haspopup="listbox"
@@ -2885,13 +3034,40 @@ function createSettingsDialog() {
             </svg>
             <span>
               <div class="item-label">主题颜色</div>
-              <div class="item-supporting">仿 Google MD3 设计的全局主题色</div>
+              <div class="item-supporting">MD3 全局主题色</div>
             </span>
             <span class="theme-color-options">
               <span class="theme-color-btn pink" data-color="pink"></span>
               <span class="theme-color-btn blue" data-color="blue"></span>
               <span class="theme-color-btn green" data-color="green"></span>
+              <span class="theme-color-btn yellow" data-color="yellow"></span>
             </span>
+          </div>
+          <h3 class="settings-group-title">功能</h3>
+          <div class="list-item">
+            <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12,21l-1.45-1.3q-2.53-2.27-4.18-3.92q-1.65-1.65-2.63-2.96Q2.78,11.5 2.39,10.4T2,8.15Q2,5.8 3.58,4.22T7.5,2.65q1.3,0 2.48,0.55T12,4.75q0.85-1 2.03-1.55T16.5,2.65q2.35,0 3.93,1.57T22,8.15q0,1.15-0.39,2.25t-1.36,2.41q-0.97,1.31-2.63,2.96q-1.65,1.65-4.17,3.92L12,21Zm0-2.7q2.4-2.15 3.95-3.69t2.45-2.67t1.25-2.03Q20,9.02 20,8.15q0-1.5-1-2.5t-2.5-1q-1.17,0-2.17,0.66q-1,0.66-1.38,1.69h-1.9Q10.68,5.97 9.68,5.31T7.5,4.65q-1.5,0-2.5,1T4,8.15Q4,9.02 4.35,9.91T5.6,11.94t2.45,2.67T12,18.3Zm0-6.83Z"/>
+            </svg>
+            <span>
+              <div class="item-label">桌宠</div>
+              <div class="item-supporting" id="mascotSupporting">Neuro 与 Evil</div>
+            </span>
+            <div class="select-wrap" id="mascotWrap">
+              <div class="select-field" id="mascotField" role="button" tabindex="0" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="mascotPanel" aria-label="桌宠">
+                <span class="select-field-value">关闭</span>
+                <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <div class="select-panel" id="mascotPanel" role="listbox" aria-label="桌宠" hidden>
+                <button type="button" class="select-option" role="option" data-value="off" aria-selected="false">关闭</button>
+                <button type="button" class="select-option" role="option" data-value="neuron" aria-selected="false">仅 Neuro</button>
+                <button type="button" class="select-option" role="option" data-value="eviling" aria-selected="false">仅 Evil</button>
+                <button type="button" class="select-option" role="option" data-value="both" aria-selected="false">两只都有</button>
+              </div>
+            </div>
           </div>
           <label class="list-item">
             <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2899,7 +3075,7 @@ function createSettingsDialog() {
             </svg>
             <span>
               <div class="item-label">隐藏歌词</div>
-              <div class="item-supporting">隐藏播放器歌词条</div>
+              <div class="item-supporting">隐藏歌词条</div>
             </span>
             <span class="switch">
               <input type="checkbox" id="hideLyricToggle">
@@ -2912,7 +3088,7 @@ function createSettingsDialog() {
             </svg>
             <span>
               <div class="item-label">筑紫A丸字体</div>
-              <div class="item-supporting">使用个性化字体（首次开启需下载约 1 MB）</div>
+              <div class="item-supporting">首次开启需下载 1 MB</div>
             </span>
             <span class="switch">
               <input type="checkbox" id="customFontToggle">
@@ -2925,13 +3101,14 @@ function createSettingsDialog() {
             </svg>
             <span>
               <div class="item-label">低性能模式</div>
-              <div class="item-supporting">关闭所有动画与模糊效果，以及桌宠</div>
+              <div class="item-supporting">关闭动画、模糊与桌宠</div>
             </span>
             <span class="switch">
               <input type="checkbox" id="animationToggle">
               <span class="slider"></span>
             </span>
           </label>
+          <h3 class="settings-group-title">其他</h3>
           <div class="list-item" id="clearCacheBtn">
             <svg class="settings-item-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12.05,20q-3.35,0-5.7-2.32T4,12V11.83l-1.6,1.6L1,12.02l4-4l4,4l-1.4,1.4L6,11.83V12q0,2.5 1.76,4.25T12.05,18q0.65,0 1.28-0.15t1.22-0.45l1.5,1.5q-0.95,0.55-1.95,0.83T12.05,20ZM19,15.98l-4-4l1.4-1.4l1.6,1.6V12q0-2.5-1.76-4.25T11.95,6Q11.3,6 10.68,6.15T9.45,6.6L7.95,5.1Q8.9,4.55 9.9,4.27T11.95,4q3.35,0 5.7,2.32T20,12v0.17l1.6-1.6l1.4,1.4l-4,4Z"/>
@@ -2940,8 +3117,14 @@ function createSettingsDialog() {
           </div>
         </div>
         <div class="settings-footer-actions">
-          <button class="button" id="resetSettingsBtn">重置</button>
-          <button class="button filled" id="saveSettingsBtn">完成</button>
+          <button class="button settings-action-btn" id="resetSettingsBtn" aria-label="重置">
+            <svg class="settings-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24" width="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M13,15.75v-1.5h4v1.5H13ZM14.5,21V19.75H13v-1.5h1.5V17H16v4H14.5ZM17,19.75v-1.5h4v1.5H17ZM18,17V13h1.5v1.25H21v1.5H19.5V17H18Zm2.78-7H18.7q-0.65-2.2-2.47-3.6T12,5Q9.08,5 7.04,7.04T5,12q0,1.8 0.81,3.3T8,17.75V15h2v6H4V19H6.35Q4.8,17.75 3.9,15.94T3,12q0-1.88 0.71-3.51T5.64,5.64Q6.85,4.42 8.49,3.71T12,3q3.23,0 5.66,1.99Q20.1,6.97 20.78,10Z"/></svg>
+            <span class="settings-action-label">重置</span>
+          </button>
+          <button class="button filled settings-action-btn" id="saveSettingsBtn" aria-label="完成">
+            <svg class="settings-action-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24" width="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.7,18L1.05,12.35l1.43-1.4L6.73,15.2l1.4,1.4L6.7,18Zm5.65,0L6.7,12.35l1.4-1.43l4.25,4.25l9.2-9.2l1.4,1.43L12.35,18Zm0-5.65l-1.43-1.4L15.88,6L17.3,7.4l-4.95,4.95Z"/></svg>
+            <span class="settings-action-label">完成</span>
+          </button>
         </div>
       </div>
     </div>
@@ -3170,8 +3353,8 @@ function syncMascotLock() {
   const supporting = document.getElementById('mascotSupporting');
   if (supporting) {
     supporting.textContent = lowPerf
-      ? '低性能模式已开启，桌宠已关闭'
-      : '可爱的 Neuro 和 Evil';
+      ? '低性能模式下已关闭'
+      : 'Neuro 与 Evil';
   }
 }
 
@@ -3887,6 +4070,31 @@ const HomeScrollSnap = (() => {
     return !!(dialog && dialog.classList.contains('open'));
   }
 
+  /* 指针所在的最近一层内部纵向滚动容器（不把 html/body 算进来）。
+     播放列表、代码块、下拉面板等都靠它把滚轮 / 触控留给内部滚动，
+     而不是被首页的分段吸附吃掉。 */
+  function nestedVerticalScroller(target) {
+    let el = target instanceof Element ? target : null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      const overflowY = getComputedStyle(el).overflowY;
+      if ((overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
+          el.scrollHeight > el.clientHeight + 1) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  /* 内部滚动容器在这个方向上还能继续滚，就说明滚轮该归它 */
+  function nestedScrollConsumes(target, deltaY) {
+    const el = nestedVerticalScroller(target);
+    if (!el) return false;
+    if (deltaY > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    if (deltaY < 0) return el.scrollTop > 0;
+    return false;
+  }
+
   function onWheel(e) {
     /* Ctrl+滚轮是缩放，不拦 */
     if (e.ctrlKey || !DESKTOP_MQ.matches) return;
@@ -3895,6 +4103,9 @@ const HomeScrollSnap = (() => {
        既不做整页分段滚动，也不拦默认行为（容器自己的监听器会 preventDefault）。
        容器滚到头时 horizontalWheelOwner 返回 null，滚轮自动交还给页面。 */
     if (e.defaultPrevented || horizontalWheelOwner(e)) return;
+    /* 指针停在播放列表等内部可滚动容器上：滚轮先给容器自己，
+       否则在首页首屏/吸附点附近播放列表永远滚不动，只会翻页 */
+    if (nestedScrollConsumes(e.target, e.deltaY)) return;
     /* 吸附动画进行中：吞掉同一手势的后续 delta，避免把动画打断在半路 */
     if (locked) {
       e.preventDefault();
@@ -3925,6 +4136,7 @@ const HomeScrollSnap = (() => {
   let touchStartY = 0;
   let touchLastY = 0;
   let touchMoved = false;
+  let touchInScroller = false;
 
   function onTouchStart(e) {
     if (!DESKTOP_MQ.matches || e.touches.length !== 1) return;
@@ -3934,11 +4146,14 @@ const HomeScrollSnap = (() => {
     clearTimeout(lockTimer);
     touchStartY = touchLastY = e.touches[0].clientY;
     touchMoved = false;
+    /* 从播放列表等内部滚动区开始的手势交给容器，松手不吸附整页 */
+    touchInScroller = !!nestedVerticalScroller(e.target);
   }
 
   function onTouchMove(e) {
     if (!DESKTOP_MQ.matches || !e.touches.length) return;
     if (settingsDialogOpen()) return;
+    if (touchInScroller) return;
     touchLastY = e.touches[0].clientY;
     if (Math.abs(touchLastY - touchStartY) > TOUCH_SLOP_PX) touchMoved = true;
   }
@@ -3946,6 +4161,11 @@ const HomeScrollSnap = (() => {
   function onTouchEnd() {
     if (!touchMoved || !DESKTOP_MQ.matches) return;
     if (settingsDialogOpen()) return;
+    if (touchInScroller) {
+      touchInScroller = false;
+      touchMoved = false;
+      return;
+    }
     touchMoved = false;
     const top = snapTop();
     if (top === null || top <= 0) return;
@@ -4005,6 +4225,96 @@ const HomeScrollSnap = (() => {
   return { init, refresh };
 })();
 
+/* =========================
+   首页分区滚动入场（仅桌面端）
+   -------------------------
+   CSS 负责初始隐藏与上浮渐入（见 styles/style.css 的 .home-reveal），
+   这里只负责：进入视口时给 .home-section 加 .is-revealed。
+   SPA 切页会替换 .home-content，所以 loadPage 完成后需要再 refresh 一次。
+========================= */
+const HomeSectionReveal = (() => {
+  const REVEAL_RATIO = 0.08;
+  const FIRST_DELAY_MS = 120;
+  const SECTION_STAGGER_MS = 120;
+  let observer = null;
+  const tracked = new Set();
+
+  function setRevealed(section, on) {
+    section.classList.toggle('is-revealed', on);
+  }
+
+  /* 把分区内容包进一层，动画只作用在这层上：
+     整块分区作为单一层次上浮，同时不影响 .home-section 本体的布局矩形 */
+  function ensureInner(section) {
+    let inner = section.querySelector(':scope > .home-section-inner');
+    if (!inner) {
+      inner = document.createElement('div');
+      inner.className = 'home-section-inner';
+      while (section.firstChild) inner.appendChild(section.firstChild);
+      section.appendChild(inner);
+    }
+    return inner;
+  }
+
+  function ensureObserver() {
+    if (observer || !('IntersectionObserver' in window)) return;
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const section = entry.target;
+        if (!entry.isIntersecting) {
+          // 完全离开视口后复位，下次重新进入时再播一遍上浮渐入
+          setRevealed(section, false);
+          return;
+        }
+        if (entry.intersectionRatio >= REVEAL_RATIO) {
+          setRevealed(section, true);
+        }
+      });
+    }, { threshold: [0, REVEAL_RATIO] });
+  }
+
+  function refresh() {
+    const sections = Array.from(document.querySelectorAll('.home-section'));
+    if (!sections.length) return;
+
+    document.documentElement.classList.add('home-reveal');
+
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach((section) => {
+        ensureInner(section);
+        setRevealed(section, true);
+      });
+      return;
+    }
+
+    ensureObserver();
+
+    // 清理 SPA 切页后已经移除的旧分区
+    tracked.forEach((el) => {
+      if (!el.isConnected) {
+        observer.unobserve(el);
+        tracked.delete(el);
+      }
+    });
+
+    sections.forEach((section, index) => {
+      ensureInner(section);
+      // 最近更新延迟一点起步，影音收藏再稍晚一些，两者都保持轻快
+      const delay = FIRST_DELAY_MS + index * SECTION_STAGGER_MS;
+      section.style.setProperty('--home-reveal-delay', `${delay}ms`);
+      if (tracked.has(section)) return;
+      tracked.add(section);
+      observer.observe(section);
+    });
+  }
+
+  function init() {
+    refresh();
+  }
+
+  return { init, refresh };
+})();
+
 function initAll() {
   ThemeManager.init();
   ColorThemeManager.init();
@@ -4022,6 +4332,7 @@ function initAll() {
   bindSiteUptimeRefresh();
   NavbarScroll.init();
   HomeScrollSnap.init();
+  HomeSectionReveal.init();
 
   const hidePreloader = () => {
     const preloader = document.getElementById('preloader');

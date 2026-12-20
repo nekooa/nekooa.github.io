@@ -1,0 +1,167 @@
+/* Giscus 黄色深色主题 */
+main {
+  --color-btn-text: #EFE3C8;
+  --color-btn-bg: rgba(74, 58, 24, 0.4);
+  --color-btn-border: rgba(233, 196, 106, 0.12);
+  --color-btn-shadow: 0 1px 3px rgba(0, 0, 0, 0);
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: rgba(74, 58, 24, 0.6);
+  --color-btn-hover-border: rgba(233, 196, 106, 0.25);
+  --color-btn-active-bg: rgba(74, 58, 24, 0.7);
+  --color-btn-active-border: rgba(233, 196, 106, 0.2);
+  --color-btn-selected-bg: rgba(74, 58, 24, 0.5);
+  --color-btn-primary-text: #302400;
+  --color-btn-primary-bg: #E9C46A;
+  --color-btn-primary-border: transparent;
+  --color-btn-primary-shadow: 0 2px 8px rgba(233, 196, 106, 0);
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #DDB955;
+  --color-btn-primary-hover-border: transparent;
+  --color-btn-primary-selected-bg: #E9C46A;
+  --color-btn-primary-selected-shadow: 0 2px 8px rgba(233, 196, 106, 0);
+  --color-btn-primary-disabled-text: rgba(48, 36, 0, 0.5);
+  --color-btn-primary-disabled-bg: rgba(233, 196, 106, 0.4);
+  --color-btn-primary-disabled-border: transparent;
+  --color-action-list-item-default-hover-bg: rgba(233, 196, 106, 0.06);
+  --color-segmented-control-bg: rgba(74, 58, 24, 0.3);
+  --color-segmented-control-button-bg: #221D14;
+  --color-segmented-control-button-selected-border: rgba(233, 196, 106, 0.25);
+  --color-fg-default: #EFE3C8;
+  --color-fg-muted: #B8AC93;
+  --color-fg-subtle: #80755F;
+  --color-canvas-default: #18150D;
+  --color-canvas-overlay: #221D14;
+  --color-canvas-inset: #221D14;
+  --color-canvas-subtle: rgba(74, 58, 24, 0.3);
+  --color-border-default: rgba(233, 196, 106, 0.1);
+  --color-border-muted: rgba(74, 58, 24, 0.5);
+  --color-neutral-muted: rgba(184, 172, 147, 0.3);
+  --color-accent-fg: #E9C46A;
+  --color-accent-emphasis: #E9C46A;
+  --color-accent-muted: rgba(233, 196, 106, 0.2);
+  --color-accent-subtle: rgba(233, 196, 106, 0.1);
+  --color-success-fg: #57ab5a;
+  --color-attention-fg: #c69026;
+  --color-danger-fg: #e5534b;
+  --color-scale-gray-7: #3a2e1c;
+  --color-social-reaction-bg-hover: rgba(74, 58, 24, 0.5);
+  --color-social-reaction-bg-reacted-hover: rgba(233, 196, 106, 0.15);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  color: #EFE3C8;
+}
+
+*,
+*::before,
+*::after {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif !important;
+}
+
+.btn,
+.BtnGroup {
+  border-radius: 16px !important;
+}
+
+.form-control,
+.gsc-comment-box-write,
+.gsc-comment-box-textarea {
+  border-radius: 16px !important;
+  background-color: #221D14 !important;
+}
+
+.Box {
+  border-radius: 16px !important;
+  background-color: #18150D !important;
+  border-color: rgba(233, 196, 106, 0.1) !important;
+}
+
+.Box-header {
+  border-radius: 16px 16px 0 0 !important;
+  background-color: rgba(74, 58, 24, 0.3) !important;
+  border-color: rgba(233, 196, 106, 0.1) !important;
+}
+
+.gsc-comment-box {
+  border-radius: 16px !important;
+  border-color: rgba(233, 196, 106, 0.1) !important;
+}
+
+.gsc-comment-box-tabs {
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.gsc-comment-box-textarea-extras {
+  border-radius: 0 0 16px 16px !important;
+}
+
+.gsc-replies {
+  border-radius: 0 0 16px 16px !important;
+  border-color: rgba(74, 58, 24, 0.4) !important;
+}
+
+.gsc-comment-content {
+  border-radius: 0 16px 16px 16px !important;
+}
+
+.gsc-emoji-button {
+  border-radius: 12px !important;
+}
+
+.gsc-reactions-button {
+  border-radius: 12px !important;
+}
+
+.gsc-social-reaction-summary-item {
+  border-radius: 100px !important;
+  border-color: rgba(233, 196, 106, 0.12) !important;
+}
+
+.gsc-social-reaction-summary-item.has-reacted {
+  background-color: rgba(233, 196, 106, 0.1) !important;
+  border-color: #E9C46A !important;
+  color: #E9C46A !important;
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+.gsc-pagination-button {
+  border-radius: 16px !important;
+}
+
+.gsc-reactions-popover {
+  border-radius: 16px !important;
+}
+
+.gsc-loading-image {
+  border-radius: 12px !important;
+}
+
+a {
+  color: #E9C46A !important;
+}
+
+.gsc-comment-box-buttons a {
+  color: #302400 !important;
+}
+
+.gsc-comment-box-textarea {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+#__next .rounded-t {
+  border-start-end-radius: 10px;
+  border-start-start-radius: 10px;
+}
+
+#__next .rounded-md {
+  border-radius: 16px
+}
+
+.BtnGroup-item.BtnGroup-item--selected {
+  border-radius: 16px;
+}
+
+.color-bg-tertiary {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
