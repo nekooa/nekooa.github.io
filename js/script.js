@@ -136,9 +136,17 @@ const LoaderMorph = (() => {
     const ring = preloader && preloader.querySelector('.loader-ring');
     if (!ring) return;
 
-    ring.innerHTML = '<svg class="loader-shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path></path></svg>';
-    const svg = ring.querySelector('.loader-shape');
-    const path = svg.querySelector('path');
+    let svg = ring.querySelector('.loader-shape');
+    if (!svg) {
+      ring.innerHTML = '<svg class="loader-shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path></path></svg>';
+      svg = ring.querySelector('.loader-shape');
+    }
+    let path = svg.querySelector('path');
+    if (!path) {
+      path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      svg.appendChild(path);
+    }
+    ring.classList.add('is-morphing');
 
     const drawFrame = (morphIndex, progress, rotation) => {
       path.setAttribute('d', buildPath(morphIndex, progress));

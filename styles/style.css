@@ -489,8 +489,31 @@ img:not(.article-header):not(.home-header):not(.profile-card img):not(.about-car
   height: 100%;
   overflow: visible;
   fill: currentColor;
+  transform: rotate(90deg);
   transform-origin: 50% 50%;
   will-change: transform;
+  /* JS 接管前先做纯 CSS 旋转，保证慢网络下也有加载反馈 */
+  animation: loader-fallback-rotate 4.666s linear infinite;
+}
+
+.loader-ring.is-morphing .loader-shape {
+  animation: none;
+}
+
+@keyframes loader-fallback-rotate {
+  from {
+    transform: rotate(90deg);
+  }
+
+  to {
+    transform: rotate(450deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-shape {
+    animation: none;
+  }
 }
 
 @media (max-width: 768px) {
