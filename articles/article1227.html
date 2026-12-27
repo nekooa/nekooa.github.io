@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- 内容安全策略：脚本仅允许同源（highlight.js 已自托管），禁止插件与 base 劫持 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; media-src 'self' https: http: blob: data:; connect-src 'self' https://api.xfyun.club https://a1.boltp.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://giscus.app https://player.bilibili.com https://www.bilibili.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>极简新标签页：我写了个 Chromium 扩展 | Neneneko</title>
+  <meta name="description" content="打开新标签页直接搜索：自动聚焦搜索框、书签/历史/Bing 建议，以及可拖拽的网站快捷方式。">
+  <meta name="author" content="holo-world">
+  <link rel="canonical" href="https://0u0.l.cd/articles/article1227">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Neneneko">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="极简新标签页：我写了个 Chromium 扩展 | Neneneko">
+  <meta property="og:description" content="打开新标签页直接搜索：自动聚焦搜索框、书签/历史/Bing 建议，以及可拖拽的网站快捷方式。">
+  <meta property="og:url" content="https://0u0.l.cd/articles/article1227">
+  <meta property="og:image" content="https://a1.boltp.com/2026/12/27/6b30bd79949f8.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="极简新标签页：我写了个 Chromium 扩展 | Neneneko">
+  <meta name="twitter:description" content="打开新标签页直接搜索：自动聚焦搜索框、书签/历史/Bing 建议，以及可拖拽的网站快捷方式。">
+  <meta name="twitter:image" content="https://a1.boltp.com/2026/12/27/6b30bd79949f8.png">
+  <link rel="icon" href="/favicon.png" type="image/svg+xml">
+  <!-- 第三方域名提前建连：图片走 a1.boltp.com -->
+  <link rel="preconnect" href="https://a1.boltp.com">
+  <!-- 4 个 CSS 合并成 1 个（构建脚本生成，顺序与原样一致）；highlight 主题也并入其中 -->
+  <link rel="stylesheet" href="/styles/bundle.css?v=f15dcce6ba">
+</head>
+
+
+<body>
+
+  <div id="preloader">
+    <div class="loader-inner">
+      <div class="loader-ring">
+        <svg class="loader-shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M26.5 35.9C28.2 35.5 29.3 34 29.2 32.2C29.2 31.8 29.1 31.5 29.1 31.1C29 29.4 28.8 27.7 28.7 26.1C28.5 23.4 31.2 21.5 33.6 22.5C35.2 23.1 36.7 23.8 38.3 24.4C38.6 24.5 39 24.7 39.4 24.8C41 25.5 42.8 24.9 43.7 23.4C43.9 23.1 44.1 22.8 44.3 22.4C45.2 21 46.1 19.6 47 18.2C48.3 15.9 51.6 15.9 53 18.1C53.9 19.6 54.8 21 55.7 22.4C55.9 22.8 56.1 23.1 56.3 23.4C57.2 24.9 59 25.5 60.6 24.8C61 24.7 61.4 24.5 61.7 24.4C63.3 23.8 64.8 23.1 66.3 22.5C68.8 21.5 71.4 23.4 71.2 26C71.1 27.7 71 29.4 70.9 31C70.9 31.4 70.8 31.8 70.8 32.2C70.7 33.9 71.8 35.5 73.5 35.9C73.9 36 74.3 36.1 74.6 36.2C76.3 36.6 77.9 37 79.5 37.4C82.1 38 83.1 41.1 81.4 43.1C80.3 44.4 79.2 45.7 78.1 47C77.9 47.3 77.6 47.6 77.4 47.9C76.3 49.2 76.3 51.1 77.4 52.5C77.6 52.8 77.9 53 78.1 53.3C79.2 54.6 80.3 55.9 81.4 57.2C83.1 59.2 82.1 62.3 79.5 62.9C77.9 63.3 76.3 63.7 74.6 64.1C74.3 64.2 73.9 64.3 73.5 64.4C71.8 64.8 70.7 66.4 70.8 68.1C70.8 68.5 70.9 68.9 70.9 69.3C71 70.9 71.2 72.6 71.3 74.3C71.5 76.9 68.8 78.8 66.4 77.8C64.5 77.1 62.6 76.3 60.6 75.5C59 74.8 57.2 75.4 56.3 76.9C55.2 78.7 54.1 80.4 53 82.2C52.5 83 51.7 83.6 50.8 83.8C49.4 84.1 47.9 83.6 47 82.2C45.9 80.4 44.8 78.7 43.7 76.9C42.8 75.4 41 74.8 39.4 75.5C39 75.7 38.6 75.8 38.3 75.9C36.7 76.6 35.2 77.2 33.7 77.9C31.2 78.9 28.6 76.9 28.8 74.3C28.9 72.6 29 71 29.1 69.3C29.1 68.9 29.2 68.5 29.2 68.1C29.3 66.4 28.2 64.8 26.5 64.4C26.1 64.3 25.7 64.2 25.4 64.1C23.7 63.7 22.1 63.4 20.5 63C17.9 62.3 16.9 59.2 18.6 57.2C19.7 55.9 20.8 54.6 21.9 53.4C22.1 53.1 22.4 52.8 22.6 52.5C23.7 51.1 23.7 49.2 22.6 47.9C22.4 47.6 22.1 47.3 21.9 47C20.8 45.7 19.7 44.5 18.6 43.2C16.9 41.2 17.9 38.1 20.5 37.4C22.1 37 23.7 36.6 25.4 36.2C25.7 36.1 26.1 36 26.5 35.9Z"></path></svg>
+      </div>
+      <p>正在加载喵...</p>
+      <p class="loader-tips">页面加载中，请稍候喵...</p>
+    </div>
+  </div>
+
+  <div class="navbar">
+    <div class="logo">Chromium 极简新标签页</div>
+    <button id="settings-nav" class="settings-button" aria-label="设置">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.33-.02-.64-.06-.94l2.02-1.58c.18-.14.23-.38.12-.56l-1.89-3.28c-.12-.19-.36-.26-.56-.18l-2.38.96c-.5-.38-1.06-.68-1.66-.88L14.45 3.5c-.04-.2-.2-.34-.4-.34h-3.78c-.2 0-.36.14-.4.34l-.3 2.52c-.6.2-1.16.5-1.66.88l-2.38-.96c-.2-.08-.44-.01-.56.18l-1.89 3.28c-.12.19-.07.42.12.56l2.02 1.58c-.04.3-.06.61-.06.94 0 .33.02.64.06.94l-2.02 1.58c-.18.14-.23.38-.12.56l1.89 3.28c.12.19.36.26.56.18l2.38-.96c.5.38 1.06.68 1.66.88l.3 2.52c.04.2.2.34.4.34h3.78c.2 0 .36-.14.4-.34l.3-2.52c.6-.2 1.16-.5 1.66-.88l2.38.96c.2.08.44.01.56-.18l1.89-3.28c.12-.19.07-.42-.12-.56l-2.02-1.58zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" />
+      </svg>
+    </button>
+  </div>
+
+  <img loading="lazy" src="https://a1.boltp.com/2026/12/27/6b30bd79949f8.png" alt="极简新标签页：我写了个 Chromium 扩展" class="article-header">
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <ul>
+      <li>
+        <a href="/" class="sidebar-link" aria-label="主页">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+            transform="translate(0, -0.7)">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M20.479 7.57827L15.093 3.12502C13.2787 1.62499 10.7213 1.62499 8.90703 3.12502L3.52097 7.57827C2.55059 8.38059 2 9.59706 2 10.8663V18.8739C2 20.5419 3.28643 22 5 22H7C8.65685 22 10 20.6569 10 19V15.6848C10 15.0044 10.5044 14.5587 11 14.5587H13C13.4956 14.5587 14 15.0044 14 15.6848V19C14 20.6569 15.3431 22 17 22H19C20.7136 22 22 20.5419 22 18.8739V10.8663C22 9.59706 21.4494 8.38059 20.479 7.57827Z"
+              fill="currentColor"></path>
+          </svg>
+        </a>
+        <span class="sidebar-text">主页</span>
+      </li>
+      <li>
+        <a href="/PAGEarticle" class="sidebar-link" aria-label="文章">
+          <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            transform="scale(1.05)">
+            <path
+              d="M22 4.84969V16.7397C22 17.7097 21.21 18.5997 20.24 18.7197L19.93 18.7597C18.29 18.9797 15.98 19.6597 14.12 20.4397C13.47 20.7097 12.75 20.2197 12.75 19.5097V5.59969C12.75 5.22969 12.96 4.88969 13.29 4.70969C15.12 3.71969 17.89 2.83969 19.77 2.67969H19.83C21.03 2.67969 22 3.64969 22 4.84969Z"
+              fill="currentColor"></path>
+            <path
+              d="M10.7083 4.70969C8.87828 3.71969 6.10828 2.83969 4.22828 2.67969H4.15828C2.95828 2.67969 1.98828 3.64969 1.98828 4.84969V16.7397C1.98828 17.7097 2.77828 18.5997 3.74828 18.7197L4.05828 18.7597C5.69828 18.9797 8.00828 19.6597 9.86828 20.4397C10.5183 20.7097 11.2383 20.2197 11.2383 19.5097V5.59969C11.2383 5.21969 11.0383 4.88969 10.7083 4.70969ZM4.99828 7.73969H7.24828C7.65828 7.73969 7.99828 8.07969 7.99828 8.48969C7.99828 8.90969 7.65828 9.23969 7.24828 9.23969H4.99828C4.58828 9.23969 4.24828 8.90969 4.24828 8.48969C4.24828 8.07969 4.58828 7.73969 4.99828 7.73969ZM7.99828 12.2397H4.99828C4.58828 12.2397 4.24828 11.9097 4.24828 11.4897C4.24828 11.0797 4.58828 10.7397 4.99828 10.7397H7.99828C8.40828 10.7397 8.74828 11.0797 8.74828 11.4897C8.74828 11.9097 8.40828 12.2397 7.99828 12.2397Z"
+              fill="currentColor"></path>
+          </svg>
+        </a>
+        <span class="sidebar-text">文章</span>
+      </li>
+      <li>
+        <a href="/PAGEvideo" class="sidebar-link" aria-label="影音">
+          <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            transform="scale(1.03) translate(0, -0.6)">
+            <path
+              d="M8.50989 2.00001H15.49C15.7225 1.99995 15.9007 1.99991 16.0565 2.01515C17.1643 2.12352 18.0711 2.78958 18.4556 3.68678H5.54428C5.92879 2.78958 6.83555 2.12352 7.94337 2.01515C8.09917 1.99991 8.27741 1.99995 8.50989 2.00001Z"
+              fill="currentColor"></path>
+            <path
+              d="M6.31052 4.72312C4.91989 4.72312 3.77963 5.56287 3.3991 6.67691C3.39117 6.70013 3.38356 6.72348 3.37629 6.74693C3.77444 6.62636 4.18881 6.54759 4.60827 6.49382C5.68865 6.35531 7.05399 6.35538 8.64002 6.35547H15.5321C17.1181 6.35538 18.4835 6.35531 19.5639 6.49382C19.9833 6.54759 20.3977 6.62636 20.7958 6.74693C20.7886 6.72348 20.781 6.70013 20.773 6.67691C20.3925 5.56287 19.2522 4.72312 17.8616 4.72312H6.31052Z"
+              fill="currentColor"></path>
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M15.3276 7.54204H8.67239C5.29758 7.54204 3.61017 7.54204 2.66232 8.52887C1.71447 9.5157 1.93748 11.0403 2.38351 14.0896L2.80648 16.9811C3.15626 19.3724 3.33115 20.568 4.22834 21.284C5.12553 22 6.4488 22 9.09534 22H14.9046C17.5512 22 18.8745 22 19.7717 21.284C20.6689 20.568 20.8437 19.3724 21.1935 16.9811L21.6165 14.0896C22.0625 11.0404 22.2855 9.51569 21.3377 8.52887C20.3898 7.54204 18.7024 7.54204 15.3276 7.54204ZM14.5812 15.7942C15.1396 15.4481 15.1396 14.5519 14.5812 14.2058L11.2096 12.1156C10.6669 11.7792 10 12.2171 10 12.9099V17.0901C10 17.7829 10.6669 18.2208 11.2096 17.8844L14.5812 15.7942Z"
+              fill="currentColor"></path>
+          </svg>
+        </a>
+        <span class="sidebar-text">影音</span>
+      </li>
+      <li>
+        <a href="/PAGEproject" class="sidebar-link" aria-label="项目">
+          <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+            transform="scale(1.02) translate(0, -0.2)">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M2 6C2 3.79086 3.79086 2 6 2C8.20914 2 10 3.79086 10 6C10 7.86384 8.72523 9.42994 7 9.87398V14.126C8.40561 14.4878 9.5122 15.5944 9.87398 17H12.008C13.2201 17 14.1293 16.9373 14.82 16.7919C15.5022 16.6483 15.9041 16.4376 16.1667 16.1889C16.702 15.6818 17 14.6924 17 12.3242V9.87398C15.2748 9.42994 14 7.86384 14 6C14 3.79086 15.7909 2 18 2C20.2091 2 22 3.79086 22 6C22 7.86384 20.7252 9.42994 19 9.87398V12.3242C19 14.63 18.7692 16.4785 17.5421 17.6409C16.9235 18.2268 16.1359 18.5587 15.232 18.749C14.3366 18.9375 13.2631 19 12.008 19H9.87398C9.42994 20.7252 7.86384 22 6 22C3.79086 22 2 20.2091 2 18C2 16.1362 3.27477 14.5701 5 14.126V9.87398C3.27477 9.42994 2 7.86384 2 6Z"
+              fill="currentColor"></path>
+          </svg>
+        </a>
+        <span class="sidebar-text">项目</span>
+      </li>
+      <li>
+        <a href="/PAGEabout" class="sidebar-link" aria-label="关于">
+          <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="scale(0.0234375)" fill="currentColor">
+              <path
+                d="M514.432 74.688c93.44 0 166.912 0 224.192 7.68 58.752 7.872 105.344 24.384 141.952 61.056 36.608 36.608 53.12 83.2 61.056 141.952 7.68 57.28 7.68 130.688 7.68 224.192v4.864c0 93.44 0 166.912-7.68 224.192-7.872 58.752-24.384 105.344-61.056 141.952-36.608 36.608-83.2 53.12-141.952 61.056-57.28 7.68-130.688 7.68-224.192 7.68h-4.864c-93.44 0-166.912 0-224.192-7.68-58.752-7.872-105.344-24.384-141.952-61.056-36.672-36.608-53.12-83.2-61.056-141.952-7.68-57.28-7.68-130.688-7.68-224.192v-4.864c0-93.44 0-166.912 7.68-224.192 7.872-58.752 24.384-105.344 61.056-141.952 36.608-36.672 83.2-53.12 141.952-61.056 57.28-7.68 130.688-7.68 224.192-7.68h4.864z m-16 374.464C489.6 448 479.552 448 471.04 448h-1.728a42.688 42.688 0 1 0 0 85.312V704a42.688 42.688 0 1 0 85.376 0V531.648c0-8.512 0-18.688-1.216-27.392a63.488 63.488 0 0 0-17.536-37.504 63.488 63.488 0 0 0-37.504-17.6z m13.376-171.84A42.56 42.56 0 0 0 469.312 320c0 23.552 19.008 42.688 42.496 42.688h0.384A42.56 42.56 0 0 0 554.688 320a42.56 42.56 0 0 0-42.496-42.688h-0.384z" />
+            </g>
+          </svg>
+        </a>
+        <span class="sidebar-text">关于</span>
+      </li>
+    </ul>
+  </div>
+
+
+
+  <div class="article-card" role="main">
+    <h1 class="article-title">极简新标签页：我写了个 Chromium 扩展</h1>
+    <div class="article-meta">
+      <time datetime="2026-12-27">2026-12-27</time>
+      <span>·</span>
+      <a href="/PAGEarticle?tag=Chromium" class="article-tag"># Chromium</a>
+      <a href="/PAGEarticle?tag=扩展" class="article-tag"># 扩展</a>
+      <a href="/PAGEarticle?tag=前端" class="article-tag"># 前端</a>
+    </div>
+    <hr class="article-divider">
+
+    <!-- 2. 文章正文 -->
+    <div class="article-body">
+
+      <p>Chromium 自带的新标签页越来越难用了：把默认搜索引擎换成 Google 以外的选项时，搜索建议有时候不给用，新标签页甚至还会直接变成对应搜索引擎的主页——比如把搜索引擎设置为 Bing，新标签页就变成了 bing.com。</p>
+      <p>针对这个情况，我隆重推出：<strong>极简新标签页</strong>！</p>
+      <p>如你所见，这款新标签页仅由两部分组成：搜索框、快捷方式，其余什么都没有。</p>
+      <p>但简洁不意味着简单。</p>
+      <table>
+        <tbody>
+          <tr>
+            <td>浅色模式</td>
+            <td><img loading="lazy" src="https://a1.boltp.com/2026/12/27/6b30c85839486.png" alt="极简新标签页深色模式截图"></td>
+          </tr>
+          <tr>
+            <td>深色模式</td>
+            <td><img loading="lazy" src="https://a1.boltp.com/2026/12/27/6b30c8580b398.png" alt="极简新标签页深色模式截图"></td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 id="search">搜索框：书签、历史与搜索建议<a class="heading-anchor" href="#search">#</a></h2>
+      <p>为了补齐 Chromium 残缺的地址栏体验，这个小小的搜索框暗藏玄机：支持<strong>书签 + 历史记录 + 搜索引擎建议</strong>，并在打开新标签页时自动聚焦搜索框。</p>
+      <ul>
+        <li><strong>书签建议</strong>：最多 3 条，标题 / 网址前缀匹配优先，右侧标注「书签」。</li>
+        <li><strong>历史记录建议</strong>：最多 3 条，标题前缀匹配优先，其次按最近访问时间排序，右侧标注「历史记录」。</li>
+        <li><strong>搜索建议</strong>：补足到 8 条。输入后先用内置候选即时响应，联网结果返回后再替换，断网时保留本地候选。</li>
+      </ul>
+      <p>书签与历史记录会按 URL 去重；有本地缓存的站点图标就显示站点图标，否则显示书签 / 时钟图标。键盘操作也一应俱全：<kbd>↑</kbd> / <kbd>↓</kbd> 选择、<kbd>Enter</kbd> 确认、<kbd>Esc</kbd> 关闭建议（再按一次清空输入）、<kbd>Tab</kbd> 离开、<kbd>×</kbd> 清空，完整支持中文输入法组合输入。</p>
+      <p>没有选中任何建议时，按 <kbd>Enter</kbd> 始终搜索输入内容；如果输入的是网址（例如 <code>github.com</code>、<code>https://example.com</code>、<code>localhost:3000</code>）则直接打开；在扩展里输入 <code>chrome://settings</code> 这类地址也会直接打开。</p>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/12/27/6b30c85855039.png" alt="搜索框展示">
+      </figure>
+
+      <h2 id="focus">Chromium 不让新标签页抢焦点？两步交接<a class="heading-anchor" href="#focus">#</a></h2>
+      <p>Chromium 会把新标签页的初次焦点锁定在地址栏，所以直接调用 <code>focus()</code> 是做不到“打开新标签页 → 自动聚焦到搜索框”的。解决办法是两步交接：</p>
+      <ol>
+        <li><code>focus-handoff.js</code> 先做一次自重定向：<code>index.html → index.html?focus</code>，让 Chromium 将这次加载视为普通导航并交出键盘焦点；</li>
+        <li><code>app.js</code> 启动后用 <code>history.replaceState()</code> 清理 <code>?focus</code>，并聚焦搜索框。</li>
+      </ol>
+      <p>另外还有 120ms / 360ms 的轻量重试，仅在焦点仍停留在 <code>&lt;body&gt;</code> 且没有打开对话框时生效，不会抢走你已经选择的其他控件或对话框焦点。</p>
+
+      <h2 id="shortcuts">网站快捷方式<a class="heading-anchor" href="#shortcuts">#</a></h2>
+      <p>至于快捷方式部分，就是很普通的网站快捷方式：支持添加 / 编辑 / 删除（5 秒内可撤销）、鼠标拖动排序、菜单左右移动；名称留空自动使用域名，网址自动补全 <code>https://</code>；图标加载失败时自动回退为彩色首字母。</p>
+      <p>也支持 <code>chrome://</code> 开头的 Chrome 内部页面，例如 <code>chrome://settings</code>、<code>chrome://extensions</code>、<code>chrome://downloads</code>。名称留空时会使用常见页面的中文名（如「Chrome 设置」「扩展程序」「下载内容」）。</p>
+      <p>打开方式也做了区分：左键在当前标签页打开；<kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + 左键在新标签页打开；中键在后台新标签页打开。右键快捷方式会弹出扩展自己的操作菜单（编辑 / 左右移动 / 删除），而不是浏览器默认右键菜单；右键「添加快捷方式」或空白处仍保留浏览器菜单。</p>
+      <figure>
+        <img loading="lazy" src="https://a1.boltp.com/2026/12/27/6b30cad24636d.png" alt="快捷方式展示">
+      </figure>
+
+      <h2 id="ui">Material 3 风格与零依赖<a class="heading-anchor" href="#ui">#</a></h2>
+      <p>UI 方面使用了 Material 3 风格以契合 Chromium 的界面：药丸搜索框、弹出菜单、模态对话框、Snackbar，以及清晰的键盘焦点与 ARIA combobox / listbox 语义，并自动跟随系统 / 浏览器的 <code>prefers-color-scheme</code> 切换深浅色模式。</p>
+      <p>整个项目保持<strong>零依赖</strong>：纯 HTML / CSS / JS，无构建步骤、无第三方库。</p>
+
+      <h2 id="install">安装与开源<a class="heading-anchor" href="#install">#</a></h2>
+      <p>想试试的话，打开 <code>chrome://extensions</code>（Edge 为 <code>edge://extensions</code>），开启右上角「开发者模式」，点击「加载已解压的扩展程序」，选择项目根目录即可；仓库也提供了打包好的 zip / crx，或者可以直接打开 <code>index.html</code> 作为独立网页预览（独立网页没有扩展 API，因此不会出现书签 / 历史记录建议，但搜索和 Bing 建议仍可使用）。</p>
+      <p>隐私方面：快捷方式保存在本机 <code>localStorage</code>，书签和历史记录只在本机通过扩展 API 查询，不会上传；扩展仅申请 <code>favicon</code>、<code>history</code>、<code>bookmarks</code> 和 <code>https://api.bing.com/*</code> 权限，用于本地图标缓存、建议和 Bing 搜索建议。</p>
+      <div class="announcement">现已开源！欢迎前往 <a class="a" href="https://github.com/nekooa/nekooa-new-tab" target="_blank" rel="noopener noreferrer">nekooa/nekooa-new-tab</a> 围观、提 Issue 或给个 Star ⭐</div>
+
+    </div>
+
+    <nav class="article-nav">
+      <a href="/articles/article1220" class="spa-link">
+        <span class="nav-label">← 上一篇</span>
+        <span class="nav-title">2022-2026：AI与我这四年</span>
+      </a>
+      <a>
+        <span class="nav-label">没有下一篇</span>
+        <span class="nav-title">这是最新一篇！</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+  <div class="comment-content">
+    <div class="giscus"></div>
+  </div>
+  <footer class="footer"><a href="https://icp.gov.moe/?keyword=20263334" target="_blank">萌ICP备20263334号</a></footer>
+  <!-- SPA 脚本 -->
+  <script defer src="/js/script.min.js?v=f218b708af"></script>
+  <script defer src="/js/viewer.js?v=0915250c13"></script>
+
+  <div id="xf-MusicPlayer" data-cdnName="./styles" data-themeColor="xf-girlPink" data-bottomHeight="7em"
+    data-songList="18004217713">
+  </div>
+
+  <script defer src="/xf-MusicPlayer.min.js?v=7b92eec025"></script>
+</body>
+
+</html>
