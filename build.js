@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*!
- * ねねねこ —— 压缩构建脚本
+ * Neneneko —— 压缩构建脚本
  * Copyright (C) 2026 holo-world (sagiri-world / nekooa)
  *
  * 本文件是自由软件：你可以依据 GNU 通用公共许可证（GPL）第 3 版
@@ -155,7 +155,7 @@ function buildCssBundle() {
     parts.push(`/* ==== ${src} ==== */\n${read(src).trim()}\n`);
   }
 
-  const header = '/*!\n * ねねねこ 样式合并产物 —— 由 build.js 生成，请勿手动编辑。\n' +
+  const header = '/*!\n * Neneneko 样式合并产物 —— 由 build.js 生成，请勿手动编辑。\n' +
     ' * 修改样式请改 styles/style.css、article-typography.css、viewer.css 后重新 npm run build。\n' +
     ' * 版权与许可见仓库根目录 LICENSE / THIRD-PARTY-NOTICES.md。\n */\n';
 

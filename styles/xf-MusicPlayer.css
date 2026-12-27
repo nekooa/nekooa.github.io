@@ -108,11 +108,13 @@
   filter: brightness(0.85);
 }
 
-#xf-MusicPlayer .xf-MusicPlayer-Main .xf-switchPlayer .icon-jiantou2 {
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-switchPlayer .xf-switchArrow {
   display: block;
-  font-size: 1.5em;
-  font-weight: bold;
-  transition: transform 0.5s;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
   color: var(--playerColor-8);
   transform: rotate(180deg);
 }
@@ -191,9 +193,12 @@
   list-style: none;
 }
 
-#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .iconfont {
-  font-size: var(--iconControlSize);
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-icon {
+  display: block;
+  width: var(--iconControlSize);
+  height: var(--iconControlSize);
   color: var(--playerColor-4);
+  fill: currentColor;
   transition: color 0.35s;
 }
 
@@ -223,7 +228,8 @@
   background: var(--sidebar-a);
 }
 
-#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .iconfont:active {
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl li:active .xf-icon,
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-bottomControl .xf-playlistBtn:active .xf-icon {
   color: var(--playerColor-6);
 }
 
@@ -280,6 +286,26 @@
   margin: 0 1.5em;
   transition: opacity 0.5s;
   align-items: center;
+}
+
+/* 播放 / 暂停图标叠在同一位置，用状态类切换缩放、旋转与透明度 */
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl .xf-playbackControl .xf-pause,
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl .xf-playbackControl .xf-playBack {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.55) rotate(45deg);
+  transition: opacity 0.22s ease,
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.35s;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl .xf-playbackControl:not(.xf-bePlaying) .xf-playBack,
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-topControl .xf-playerControl .xf-playbackControl.xf-bePlaying .xf-pause {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 
 #xf-MusicPlayer .xf-MusicPlayer-Main .xf-insideSong .xf-musicControl .xf-bottomControl {
@@ -473,12 +499,22 @@
 }
 
 #xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-songsItem .xf-playlistSongInformation .xf-songTitle .xf-authorAndDuration .xf-songLength {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--playerColor-4);
   font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
   overflow: visible;
   transition: var(--songTitleNameTransition);
+}
+
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-songsItem .xf-playlistSongInformation .xf-songTitle .xf-authorAndDuration .xf-songLength .xf-songClock {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: currentColor;
 }
 
 #xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-inExecution {
@@ -505,8 +541,7 @@
   color: var(--playerColor-2);
 }
 
-#xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-inExecution:hover .xf-songLength,
-#xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-inExecution:hover .icon-shijian {
+#xf-MusicPlayer .xf-MusicPlayer-Main .xf-outsideSongList .xf-listOfSongs .xf-inExecution:hover .xf-songLength {
   color: var(--playerColor-2);
 }
 
@@ -690,62 +725,6 @@
   border-radius: 3px;
   z-index: 114517;
   display: none;
-}
-
-/* =========================
-   字体图标
-========================= */
-@font-face {
-  font-family: "iconfont";
-  src: url('iconfont.ttf') format('truetype');
-}
-
-.iconfont {
-  font-family: "iconfont" !important;
-  font-size: 16px;
-  font-style: normal;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.icon-yinle:before {
-  content: "\f0036";
-}
-
-.icon-shijian:before {
-  content: "\e854";
-}
-
-.icon-bofang:before {
-  content: "\e63a";
-}
-
-.icon-shangyishou:before {
-  content: "\e63c";
-}
-
-.icon-xiayishou:before {
-  content: "\e63e";
-}
-
-.icon-jiantou2:before {
-  content: "\e501";
-}
-
-.icon-shengyin-guan:before {
-  content: "\e6bf";
-}
-
-.icon-shengyin-kai:before {
-  content: "\e6c0";
-}
-
-.icon-gedan:before {
-  content: "\e6c1";
-}
-
-.icon-zantingtingzhi:before {
-  content: "\e65a";
 }
 
 /* =========================

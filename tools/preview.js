@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*!
- * ねねねこ —— 本地预览服务器
+ * Neneneko —— 本地预览服务器
  * Copyright (C) 2026 holo-world (sagiri-world / nekooa)
  *
  * 本文件是自由软件：你可以依据 GNU 通用公共许可证（GPL）第 3 版

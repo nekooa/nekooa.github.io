@@ -1,4 +1,4 @@
-# ねねねこ
+# Neneneko
 User-agent: *
 Allow: /
 

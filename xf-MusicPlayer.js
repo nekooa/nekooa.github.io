@@ -8,7 +8,7 @@
  *     https://github.com/s33806/music-player      （main 分支 = 已重写的新版）
  *   上游旧版：911 行 / 44,874 字节，文件本身未附许可证头
  * Copyright (C) 小枫（上游作品）
- * Copyright (C) 2026 ねねねこ / holo-world（本站的修改部分）
+ * Copyright (C) 2026 Neneneko / holo-world（本站的修改部分）
  *
  * 许可证：GNU GPL v3.0（旧版随附 GPL-3.0；上游新版已改为 LGPL-3.0）
  *   全文见仓库根目录 LICENSE（本仓库代码整体为 GPL-3.0），
@@ -132,17 +132,13 @@ window.addEventListener('DOMContentLoaded', function () {
             return Promise.resolve();
         };
 
-        const xfplayIconCSS = '/styles/xfplayIcon.css';
         const MusicPlayerCSS = '/styles/xf-MusicPlayer.css';
 
         if (location.protocol === 'file:') {
             musicApi = 'https://api.xfyun.club';
         }
 
-        Promise.all([
-            appendStylesheet(xfplayIconCSS),
-            appendStylesheet(MusicPlayerCSS),
-        ]).catch(error => {
+        appendStylesheet(MusicPlayerCSS).catch(error => {
             console.error('样式加载出错:', error);
         });
     }
@@ -167,7 +163,7 @@ window.addEventListener('DOMContentLoaded', function () {
         let musicStr = [
             '<div class="xf-MusicPlayer-Main">',
             '  <div class="xf-switchPlayer">',
-            '    <i class="iconfont icon-jiantou2"></i>',
+            '    <svg class="xf-switchArrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>',
             '  </div>',
             '  <div class="xf-insideSong">',
             '    <div class="xf-songPicture">',
@@ -180,12 +176,12 @@ window.addEventListener('DOMContentLoaded', function () {
             '          <p class="xf-singer">请稍候</p>',
             '        </div>',
             '        <ul class="xf-playerControl">',
-            '          <li class="xf-previousSong"><i class="iconfont icon-shangyishou xf-iconCircle"></i></li>',
+            '          <li class="xf-previousSong"><svg class="xf-icon xf-previousIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></li>',
             '          <li class="xf-playbackControl">',
-            '            <i class="xf-pause iconfont icon-zantingtingzhi xf-iconCircle" style="display: none;"></i>',
-            '            <i class="xf-playBack iconfont icon-bofang xf-iconCircle" style="display: block;"></i>',
+            '            <svg class="xf-icon xf-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>',
+            '            <svg class="xf-icon xf-playBack" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>',
             '          </li>',
-            '          <li class="xf-nextSong"><i class="iconfont icon-xiayishou xf-iconCircle"></i></li>',
+            '          <li class="xf-nextSong"><svg class="xf-icon xf-nextIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></li>',
             '        </ul>',
             '      </div>',
             '      <ul class="xf-bottomControl">',
@@ -196,7 +192,7 @@ window.addEventListener('DOMContentLoaded', function () {
             '          </div>',
             '          <span class="xf-totalTime">00:00</span>',
             '        </li>',
-            '        <li class="xf-playlistBtn"><i class="iconfont icon-gedan xf-iconCircle"></i></li>',
+            '        <li class="xf-playlistBtn"><svg class="xf-icon xf-playlistIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg></li>',
             '      </ul>',
             '    </div>',
             '  </div>',
@@ -242,14 +238,12 @@ window.addEventListener('DOMContentLoaded', function () {
 
             const MusicPlayerMain    = getEle('.xf-MusicPlayer-Main'),
                   switchPlayer       = getEle('.xf-switchPlayer'),
-                  switchArrow        = switchPlayer.querySelector('.icon-jiantou2'),
+                  switchArrow        = switchPlayer.querySelector('.xf-switchArrow'),
                   musicPicture       = getEle('.xf-musicPicture'),
                   songName           = getEle('.xf-songName'),
                   singer             = getEle('.xf-singer'),
                   previousSong       = getEle('.xf-previousSong'),
                   playbackControl    = getEle('.xf-playbackControl'),
-                  pause              = playbackControl.querySelector('.xf-pause'),
-                  playBack           = playbackControl.querySelector('.xf-playBack'),
                   nextSong           = getEle('.xf-nextSong'),
                   totalAudioProgress = getEle('.xf-totalAudioProgress'),
                   audioProgress      = getEle('.xf-audioProgress'),
@@ -294,8 +288,6 @@ window.addEventListener('DOMContentLoaded', function () {
 
             /* ---------- 播放/暂停 UI 状态切换 ---------- */
             const removebePlaying = () => {
-                pause.style.display = 'none';
-                playBack.style.display = 'block';
                 playbackControl.classList.remove('xf-bePlaying');
                 musicPicture.classList.add('xf-pauseRotation');
                 if (interfaceAndLocal === null && xfLyric) {
@@ -308,8 +300,6 @@ window.addEventListener('DOMContentLoaded', function () {
             };
 
             const addPlaying = () => {
-                pause.style.display = 'block';
-                playBack.style.display = 'none';
                 playbackControl.classList.add('xf-bePlaying');
                 musicPicture.classList.remove('xf-pauseRotation');
                 if (interfaceAndLocal === null && xfLyric) {
@@ -383,7 +373,7 @@ window.addEventListener('DOMContentLoaded', function () {
                     `      <div class="xf-songName">${escapeHTML(Title)}</div>`,
                     '      <p class="xf-authorAndDuration">',
                     `        <span class="xf-songAuthor">${escapeHTML(Author)}</span>`,
-                    `        <span class="xf-songLength iconfont icon-shijian">\t${escapeHTML(loadingTime)}</span>`,
+                    `        <span class="xf-songLength"><svg class="xf-songClock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>${escapeHTML(loadingTime)}</span>`,
                     '      </p>',
                     '    </div>',
                     '  </div>',

@@ -17,6 +17,7 @@
  *   - 低性能模式（<html class="animations-off">）下强制关闭
  */
 import { configure, createMascot, MascotEngine } from '../vendor/web-mascot/index.js';
+import { MASCOT_SHEETS } from './mascot-assets.js';
 
 const STORAGE_KEY = 'mascot-mode';
 const VALID_MODES = ['off', 'neuron', 'eviling', 'both'];
@@ -29,6 +30,100 @@ const MOBILE_MQ = window.matchMedia('(max-width: 768px)');
 
 // 素材基址锚定在本模块上：即使站点部署到子路径也能指对
 configure({ assets: new URL('../mascot_pack', import.meta.url).href });
+
+/* ---------- 远程精灵图集适配 ----------
+ * 桌宠姿势图片统一托管到 BoltP 图床，并按包合并成 10 列图集（每格 128px），
+ * 既把图片资源移出仓库，也避免逐个姿势发起大量请求。
+ * 引擎原本假设每个姿势是独立 128px 图片，这里覆写相关原型方法：
+ *   - spriteUrl 指向图集地址
+ *   - 渲染时通过 object-fit:none + object-position 裁出当前格
+ *   - 尺寸与命中点按 128px 单格计算
+ * 跨域图集无法读取 canvas 像素（无 CORS），透明命中判断退化为整块 128px 区域。
+ */
+(function patchMascotForSheets() {
+  const proto = MascotEngine.prototype;
+  const originalSpriteUrl = proto.spriteUrl;
+  const originalApplyIntrinsic = proto.applySpriteIntrinsicSize;
+  const originalWarmFirstPose = proto.warmFirstPose;
+  const originalRender = proto.render;
+  const originalFrameAlpha = proto.frameAlpha;
+  const originalSpritePoint = proto.spritePoint;
+
+  const sheetEntry = (mascotName, imagePath) => {
+    const sheet = MASCOT_SHEETS[mascotName];
+    if (!sheet) return null;
+    const index = sheet.cells[imagePath];
+    return index === undefined ? null : { sheet, index };
+  };
+
+  const setBox = (engine, size) => {
+    const { elImg, elRoot } = engine;
+    if (elImg.style.width !== `${size}px`) elImg.style.width = `${size}px`;
+    if (elImg.style.height !== `${size}px`) elImg.style.height = `${size}px`;
+    if (elRoot.style.width !== `${size}px`) elRoot.style.width = `${size}px`;
+    if (elRoot.style.height !== `${size}px`) elRoot.style.height = `${size}px`;
+  };
+
+  proto.spriteUrl = function (imagePath) {
+    const entry = sheetEntry(this.mascotName, imagePath);
+    return entry ? entry.sheet.url : originalSpriteUrl.call(this, imagePath);
+  };
+
+  proto.applySpriteIntrinsicSize = function () {
+    const sheet = MASCOT_SHEETS[this.mascotName];
+    if (!sheet) return originalApplyIntrinsic.call(this);
+    setBox(this, sheet.tile);
+  };
+
+  proto.warmFirstPose = async function () {
+    const result = await originalWarmFirstPose.call(this);
+    const sheet = MASCOT_SHEETS[this.mascotName];
+    if (sheet) setBox(this, sheet.tile);
+    return result;
+  };
+
+  proto.frameAlpha = function () {
+    if (MASCOT_SHEETS[this.mascotName]) return null;
+    return originalFrameAlpha.call(this);
+  };
+
+  proto.spritePoint = function (clientX, clientY) {
+    const sheet = MASCOT_SHEETS[this.mascotName];
+    if (!sheet) return originalSpritePoint.call(this, clientX, clientY);
+    const pose = this.currentPose();
+    if (!pose) return null;
+    const point = this.toVirtual(clientX, clientY);
+    const size = sheet.tile;
+    const shift = this.hostShift();
+    const left = (this.lookRight ? this.x - (size - pose.imageAnchor.x) : this.x - pose.imageAnchor.x) + shift.x;
+    const top = this.y - pose.imageAnchor.y + shift.y;
+    return { x: point.x - left, y: point.y - top };
+  };
+
+  proto.render = function (interpolate = true) {
+    originalRender.call(this, interpolate);
+    const sheet = MASCOT_SHEETS[this.mascotName];
+    if (!sheet) return;
+    const img = this.elImg;
+    const pose = this.currentPose();
+    // 无图姿势（交互 hold 帧）：保留上一帧的裁剪位置，避免直接把整张图集露出来
+    if (!pose || !pose.image) return;
+    const entry = sheetEntry(this.mascotName, pose.image);
+    if (!entry) {
+      if (img.style.objectFit) img.style.objectFit = '';
+      if (img.style.objectPosition) img.style.objectPosition = '';
+      setBox(this, sheet.tile);
+      return;
+    }
+    const size = sheet.tile;
+    const col = entry.index % sheet.columns;
+    const row = Math.floor(entry.index / sheet.columns);
+    const position = `-${col * size}px -${row * size}px`;
+    if (img.style.objectFit !== 'none') img.style.objectFit = 'none';
+    if (img.style.objectPosition !== position) img.style.objectPosition = position;
+    setBox(this, size);
+  };
+})();
 
 /** 当前已生效的模式；用于幂等判断 */
 let activeMode = null;

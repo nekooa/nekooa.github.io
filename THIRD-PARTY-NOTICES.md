@@ -3,8 +3,8 @@
 本仓库包含以下第三方作品。它们各自遵循其原始许可证，**不适用**本仓库
 [LICENSE](LICENSE) 中的 GPL-3.0 / CC BY-NC-SA 4.0 条款。
 
-> 说明：其中的**小枫音乐播放器（旧版）为 GPL-3.0**。本仓库代码整体已采用
-> GPL-3.0，因此两者一致、不存在冲突（这正是本站选择 GPL-3.0 的原因）。
+> 说明：其中的**小枫音乐播放器（旧版）为 GPL-3.0**。因此本仓库代码整体已采用
+> GPL-3.0。
 >
 > ⚠️ 另请注意：本站**配图中含有 pixiv 等平台的第三方画作**，其版权归原画师
 > 所有，**不在本仓库任何授权范围内**，详见下方「第三方画作」专条。
@@ -16,7 +16,8 @@
 | [highlight.js](https://highlightjs.org/) | 11.9.0 | BSD-3-Clause | `vendor/highlight.js/11.9.0/` | 代码语法高亮，版权头保留在文件顶部 |
 | [小枫音乐播放器](https://github.com/s33806/music-player) | 旧版（legacy） | **GPL-3.0** | 见下方专条 | 音乐播放器，作者小枫；本副本已大幅修改 |
 | [web-mascot](https://github.com/CommentOut64/web-mascot) | 0.0.3 | **GPL-3.0-or-later** | `vendor/web-mascot/`、`js/mascot.js` | 网页桌宠引擎，移植自 libshijima；本仓库接入层亦为 GPL |
-| **桌宠素材** Neuron / Eviling | — | **CC-BY-NC-SA-4.0** ⚠️ | `mascot_pack/` | 仅限非商业；美术 Paccha，配置 @promote. |
+| Material 3 Expressive 加载形状数据 | — | Apache-2.0 | `js/script.js` 内联 | 派生自 AndroidX graphics-shapes / [kyra-labs/m3exp-web](https://github.com/kyra-labs/m3exp-web)，用于加载页七形形变指示器 |
+| **桌宠素材** Neuro / Evil | — | **CC-BY-NC-SA-4.0**| `mascot_pack/`（配置与许可）、`js/mascot-assets.js`（BoltP 图床精灵图集映射） | 仅限非商业；美术 Paccha，配置 @promote. |
 | [jQuery](https://jquery.com/) | 2.2.4 | MIT | 仅 `mikutap/index.html` 经 CDN 加载 | Mikutap 依赖 |
 | [Pixi.js](https://pixijs.com/) | 3.0.11 | MIT | 仅 `mikutap/index.html` 经 CDN 加载 | Mikutap 依赖 |
 | [GSAP / TweenMax](https://greensock.com/) | 1.19.1 | GreenSock 标准免费许可（非 OSI 认证） | 仅 `mikutap/index.html` 经 CDN 加载 | Mikutap 依赖 |
@@ -151,4 +152,4 @@ Exittunes 管理的曲目（「Nyan Cat」「ねこみみスイッチ」等）�
 - Bilibili：<https://space.bilibili.com/1287762605>
 - GitHub：<https://github.com/nekooa>（提交 Issue 或 PR）
 
-收到通知并确认后，我们会尽快移除相关图片或补齐署名。
+收到通知并确认后，我会尽快移除相关图片或补齐署名。

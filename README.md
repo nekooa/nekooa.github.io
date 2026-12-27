@@ -1,12 +1,38 @@
-# 个人博客
->只是我的个人博客罢了
+# Neneneko - ねねねこ
+
+欢迎来到我的个人博客：Neneneko！
+
+本站模仿 Google Material 3 Expressive 设计，内置多套主题（壁纸 4 张 + MD3 主题颜色）
 
 使用纯 HTML CSS JS 编写。
-部署在 GitHub Pages 和 CloudFlare Pages上。
+部署在 GitHub Pages 和 CloudFlare Pages 上。
 
-*没什么好看的，有很多AI代码(*
+| 平台 | 链接 |
+|---|---|
+| `GitHub Pages` | [neneneko.l.cd](https://neneneko.l.cd) |
+| `CloudFlare Pages` | [0u0.l.cd](https://0u0.l.cd) |
+
+*有很多 vibe 成分(*
 
 ---
+
+## 目录速览
+
+| 路径 | 说明 |
+|---|---|
+| `index.html` | 首页 |
+| `404.html` | 自定义 404 页 |
+| `PAGE*.html` | 文章 / 影音 / 项目 / 关于 的分区页 |
+| `articles/article*.html` | 文章（含上一篇/下一篇导航） |
+| `videos/video*.html` | 影音 |
+| `_redirects` | 旧文章/视频地址 → 新目录的 301 规则 |
+| `js/` | 站点脚本与其压缩产物 |
+| `styles/` | 样式（含主题变量、文章排版、播放器、giscus 主题） |
+| `vendor/` | 自托管的第三方库（highlight.js、web-mascot 桌宠引擎） |
+| `mascot_pack/` | 桌宠素材 |
+| `mikutap/` | 第三方音游小玩具（原样收录） |
+| `build.js` | 压缩构建脚本 |
+| `robots.txt` / `sitemap.xml` | 搜索引擎配置 |
 
 ## 本地预览
 
@@ -26,26 +52,7 @@ npm run serve        # http://127.0.0.1:8000
 
 部署不需要构建步骤：GitHub Pages / CloudFlare Pages 直接发布仓库根目录。
 
-> **注意：VS Code Live Server（默认端口 5500）会与本页的 CSP 冲突**
->
-> 页面带有 `script-src 'self'` 的内容安全策略，而 Live Server 会在 `</body>` 前
-> 注入一段**内联脚本**来实现热重载，该脚本会被 CSP 拦截，控制台报
-> `Executing inline script violates ... 'script-src 'self''`。
->
-> 这只会让热重载失效，**页面功能不受影响**。若需要自动刷新，请改用普通静态服务器
-> （如上），或在本地调试期间临时注释掉 HTML 里的 CSP `<meta>` 行。
-> 不建议为此放开 `'unsafe-inline'`。
 
-## 部署注意
-
-1. 根目录的 `404.html` 不只是“自定义错误页”：Cloudflare Pages 在**缺少顶层 `404.html`** 时会把整站当成 SPA，
-   对任何未匹配路径回退首页并返回 200（软 404）；补上它之后，未匹配路径才会真正返回 404 状态码。
-   GitHub Pages 同样会使用这个文件。
-2. 本地 `npm run serve` 已按同样行为实现（未匹配路径 → `404.html` + 404 状态码），
-   和线上（存在顶层 `404.html` 时）的表现一致。
-3. `sitemap.xml` 与所有页面的 `canonical` / `og:url` 都写死了域名 `https://0u0.l.cd`，换域名时要一起改。
-4. 文章和视频已迁入 `/articles/`、`/videos/`；旧的 `/article10`、`/video1` 由根目录
-   `_redirects` 做 301，别删这个文件，否则旧链接和搜索引擎收录会断。
 
 ## 构建
 
@@ -73,11 +80,11 @@ npm run build   # 生成产物 + 合并 CSS + 刷新资源指纹
 | `styles/style.css` 等 4 个 CSS | `styles/bundle.css` | 全部页面 |
 
 > `styles/bundle.css` 是**生成物，不要手改**；改完 `styles/*.css` 后重新 `npm run build`。
-> 资源指纹没变说明文件没变，浏览器就会一直用本地缓存——这正是我们要的效果。
+> 资源指纹没变说明文件没变，浏览器就会一直用本地缓存。
 
-## 性能约定（改动前先读这段）
+## 性能约定
 
-这些约定是为了不再回到"点一下等好几秒"的状态：
+
 
 1. **站内链接一律无扩展名**：写成 `href="/articles/article10"`，不要写 `href="/articles/article10.html"`。
    Pages 会把带 `.html` 的地址 308 跳到无扩展名版本，等于每次点击多一个完整往返。
@@ -93,37 +100,19 @@ npm run build   # 生成产物 + 合并 CSS + 刷新资源指纹
 5. **`_headers` 里 `/js/*`、`/styles/*` 是长缓存**，靠 `?v=` 指纹失效。
    新增静态文件如果也需要长缓存，记得加进 `build.js` 的 `VERSIONED` 列表。
 
-## 目录速览
 
-| 路径 | 说明 |
-|---|---|
-| `index.html` | 首页 |
-| `404.html` | 自定义 404 页（同时用于关闭 Pages 的 SPA 回退） |
-| `PAGE*.html` | 主页 / 文章 / 影音 / 项目 / 关于 的分区页 |
-| `articles/article*.html` | 文章（含上一篇/下一篇导航） |
-| `novel*.html` | 小说连载 |
-| `videos/video*.html` | 影音页 |
-| `_redirects` | 旧文章/视频地址 → 新目录的 301 规则 |
-| `js/` | 站点脚本与其压缩产物 |
-| `styles/` | 样式（含主题变量、文章排版、播放器、giscus 主题） |
-| `vendor/` | 自托管的第三方库（highlight.js、web-mascot 桌宠引擎） |
-| `mascot_pack/` | 桌宠素材 Neuron / Eviling（CC BY-NC-SA 4.0，非商业） |
-| `mikutap/` | 第三方音游玩具（原样收录） |
-| `build.js` | 压缩构建脚本 |
-| `robots.txt` / `sitemap.xml` | 搜索引擎配置 |
 
 ## 许可证
 
 - **程序代码**（HTML / CSS / JS / 构建脚本）：**GNU GPL v3.0** — 见 [LICENSE](LICENSE)
 - **本站原创图文**（文章、小说、自制截图）：**CC BY-NC-SA 4.0**
-- **桌宠素材** `mascot_pack/`（Neuron / Eviling，第三方）：**CC BY-NC-SA 4.0，
+- **桌宠素材** `mascot_pack/`（Neuro / Evil，第三方）：**CC BY-NC-SA 4.0，
   仅限非商业**；美术 Paccha，配置 @promote.
 - **第三方画作**（pixiv 等平台的插画，用于头图/封面/头像）：**版权归原画师，
   不在本仓库授权范围内**
 
-> 缘由说明：本站内嵌的音乐播放器来自第三方作品「小枫音乐播放器」的旧版实现
-> （作者 小枫），该版本以 **GPL-3.0**（强 copyleft）发布。因此本站自有代码也
-> 一并采用 GPL-3.0，使授权保持一致——这正是选择 GPL-3.0 的原因。
+> 说明：本站内嵌的音乐播放器来自第三方作品「小枫音乐播放器」的旧版实现
+> （作者 小枫），该版本以 **GPL-3.0** 发布。因此本站自有代码也一并采用 GPL-3.0，使授权保持一致。
 
-通俗说明见 [LICENSING.md](LICENSING.md)，第三方组件与画作的授权情况见
+详细说明见 [LICENSING.md](LICENSING.md)，第三方组件与画作的授权情况见
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

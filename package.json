@@ -2,7 +2,7 @@
   "name": "nekooa.github.io",
   "version": "1.0.0",
   "private": true,
-  "description": "ねねねこ —— 纯 HTML / CSS / JS 编写的个人博客",
+  "description": "Neneneko —— 纯 HTML / CSS / JS 编写的个人博客",
   "scripts": {
     "build": "node build.js",
     "check": "node --check js/script.js && node --check xf-MusicPlayer.js && node --check build.js && node --check tools/preview.js",

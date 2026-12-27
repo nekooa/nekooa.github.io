@@ -1,6 +1,6 @@
 # 授权说明 / Licensing
 
-ねねねこ —— 纯 HTML / CSS / JS 编写的个人博客。
+Neneneko —— 纯 HTML / CSS / JS 编写的个人博客。
 
 本仓库采用**分项授权**：程序代码与图文内容适用不同的许可证。完整法律文本见
 [LICENSE](LICENSE)（GPL-3.0）与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
